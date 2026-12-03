@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropDesk — Sistem Dropshipper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f5f6f4; --panel:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e3e6e2;
+  --accent:#0f6b5c; --accent-2:#e7f2ef; --warn:#b45309; --warn-2:#fdf3e4;
+  --bad:#b42318; --bad-2:#fdecea; --good:#157f3b; --good-2:#e6f4ea;
+  --info:#1d4ed8; --info-2:#e8eefc; --radius:12px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:#14201c;color:#cfd8d4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;padding:4px 8px 18px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-size:15px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.nav-btn:hover{background:rgba(255,255,255,.06)}
+.nav-btn.active{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav-btn .ic{width:18px;text-align:center;opacity:.9}
+.side .foot{margin-top:auto;font-size:12px;color:#8fa19a;padding:8px;border-top:1px solid rgba(255,255,255,.08)}
+.side .foot button{background:none;border:0;color:#cfd8d4;padding:0;cursor:pointer;text-decoration:underline}
+main{padding:24px 28px 90px;max-width:1200px;width:100%;min-width:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.head h1{font-size:22px;margin:0}
+.head p{margin:2px 0 0;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- components ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#c9cec9}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.stat{padding:16px}
+.stat .k{color:var(--muted);font-size:12.5px;font-weight:600}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .s{color:var(--muted);font-size:12px;margin-top:2px}
+.search{max-width:260px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar select{width:auto}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfa;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcfb}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl-wrap{overflow:auto}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.strong{font-weight:700}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.st-baru{background:var(--info-2);color:var(--info)}
+.st-dibayar{background:#efe9fb;color:#6d28d9}
+.st-diproses{background:var(--warn-2);color:var(--warn)}
+.st-dikirim{background:#e6f3fb;color:#0369a1}
+.st-selesai{background:var(--good-2);color:var(--good)}
+.st-batal{background:#eef0ee;color:#5b625e}
+.st-retur{background:var(--bad-2);color:var(--bad)}
+.stk-tersedia{background:var(--good-2);color:var(--good)}
+.stk-terbatas{background:var(--warn-2);color:var(--warn)}
+.stk-habis{background:var(--bad-2);color:var(--bad)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+.status-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.status-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;font-weight:600}
+.status-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.status-tabs .c{opacity:.6;margin-left:4px}
+
+.bar-list .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar-list .item:last-child{border-bottom:0}
+.bar{grid-column:1/-1;height:6px;background:var(--accent-2);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px}
+
+/* ---------- modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(15,22,19,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.modal{width:100%;max-width:720px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.wide{max-width:920px}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;font-size:17px}
+.modal .mb{padding:18px}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.items-tbl td,.items-tbl th{padding:6px}
+.items-tbl input,.items-tbl select{padding:6px 8px}
+.summary{background:#fafbfa;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.summary .ln{display:flex;justify-content:space-between;padding:2px 0}
+.summary .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:700}
+.msg-box{white-space:pre-wrap;background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
+
+/* ---------- auth / setup ---------- */
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth{width:100%;max-width:400px}
+.auth .brand{color:var(--ink);justify-content:center;padding:0 0 18px;font-size:20px}
+.auth .brand .logo{color:#fff}
+.tabs2{display:flex;background:#eef0ee;border-radius:10px;padding:3px;margin-bottom:14px}
+.tabs2 button{flex:1;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs2 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.note{font-size:12.5px;color:var(--muted);background:#fafbfa;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14201c;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1}
+.loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--accent);z-index:100;animation:ld 1s infinite linear;transform-origin:left}
+@keyframes ld{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+
+/* ---------- mobile ---------- */
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:40;justify-content:space-around;gap:0}
+  .side .brand,.side .foot{display:none}
+  .nav-btn{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;align-items:center}
+  .nav-btn .ic{font-size:17px}
+  main{padding:16px 14px 90px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3,.g2{grid-template-columns:1fr}
+  .span2{grid-column:auto}
+  .search{max-width:none;flex:1 1 100%}
+  .toolbar select{flex:1}
+  .status-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .status-tabs button{flex:none}
+  #toast{bottom:84px}
+  .head .row{width:100%}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<div id="loader" class="loading hidden"></div>
+<div id="toast"></div>
+
+<!-- ============ SETUP (koneksi Supabase) ============ -->
+<section id="setupView" class="center hidden">
+  <div class="card pad auth">
+    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
+    <h3 style="margin:0 0 6px">Hubungkan database</h3>
+    <p class="muted" style="margin:0 0 14px">Isi dari Supabase → Project Settings → API.</p>
+    <div class="grid">
+      <div><label>Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"></div>
+      <div><label>Publishable / anon key</label><input id="cfgKey" placeholder="sb_publishable_... atau eyJ..."></div>
+      <div class="err" id="cfgErr"></div>
+      <button class="btn primary" id="cfgSave">Simpan &amp; lanjut</button>
+      <div class="note">Tips: isi juga <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas skrip file ini supaya layar ini tidak muncul lagi di perangkat lain.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGIN ============ -->
+<section id="authView" class="center hidden">
+  <div class="card pad auth">
+    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
+    <div class="tabs2"><button id="tabLogin" class="on">Masuk</button><button id="tabSignup">Daftar</button></div>
+    <form id="authForm" class="grid">
+      <div><label>Email</label><input type="email" id="authEmail" required autocomplete="email"></div>
+      <div><label>Password</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
+      <div class="err" id="authErr"></div>
+      <button class="btn primary" id="authBtn" type="submit">Masuk</button>
+    </form>
+    <p class="small muted" style="text-align:center;margin:12px 0 0"><button class="btn ghost sm" id="resetCfg">Ganti koneksi database</button></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="app hidden">
+  <aside class="side">
+    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
+    <button class="nav-btn" data-page="dashboard"><span class="ic">◧</span>Dashboard</button>
+    <button class="nav-btn" data-page="orders"><span class="ic">🧾</span>Pesanan</button>
+    <button class="nav-btn" data-page="products"><span class="ic">📦</span>Produk</button>
+    <button class="nav-btn" data-page="suppliers"><span class="ic">🏭</span>Supplier</button>
+    <button class="nav-btn" data-page="customers"><span class="ic">👥</span>Pelanggan</button>
+    <button class="nav-btn" data-page="reports"><span class="ic">📈</span>Laporan</button>
+    <button class="nav-btn" data-page="settings"><span class="ic">⚙</span>Pengaturan</button>
+    <div class="foot"><div id="userEmail" style="word-break:break-all"></div><button id="logoutBtn">Keluar</button></div>
+  </aside>
+  <main id="page"></main>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — isi agar tidak perlu input manual di layar "Hubungkan database"
+   ===================================================================== */
+const SUPABASE_URL = '';   // contoh: 'https://abcd1234.supabase.co'
+const SUPABASE_KEY = '';   // publishable key (sb_publishable_...) atau anon key
+const APP_NAME     = 'DropDesk';
+
+/* ===================================================================== */
+const STATUSES = [
+  {k:'baru',     t:'Baru'},
+  {k:'dibayar',  t:'Dibayar'},
+  {k:'diproses', t:'Diteruskan ke supplier'},
+  {k:'dikirim',  t:'Dikirim'},
+  {k:'selesai',  t:'Selesai'},
+  {k:'batal',    t:'Batal'},
+  {k:'retur',    t:'Retur'},
+];
+const NEXT_STATUS = {baru:'dibayar', dibayar:'diproses', diproses:'dikirim', dikirim:'selesai'};
+const CHANNELS = ['WhatsApp','Instagram','TikTok Shop','Shopee','Tokopedia','Facebook','Website','Lainnya'];
+const COURIERS = ['JNE','J&T','SiCepat','AnterAja','Ninja Xpress','ID Express','POS Indonesia','SPX','Lion Parcel','Gosend/Grab','Lainnya'];
+const PLATFORMS = ['WhatsApp','Shopee','Tokopedia','TikTok Shop','Website','Lainnya'];
+
+let sb = null, user = null;
+const S = { settings:null, suppliers:[], products:[], customers:[], orders:[] };
+let currentPage = 'dashboard';
+const ui = { orderStatus:'semua', orderQ:'', orderMonth:'', productQ:'', productSup:'', custQ:'', supQ:'',
+             repFrom:'', repTo:'', dashPeriod:'month' };
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp' + Math.round(Number(n)||0).toLocaleString('id-ID');
+const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n) ? 0 : n; };
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '';
+const statusLabel = k => (STATUSES.find(s=>s.k===k)||{t:k}).t;
+const pill = k => `<span class="pill st-${esc(k)}">${esc(statusLabel(k))}</span>`;
+const supName = id => (S.suppliers.find(s=>s.id===id)||{}).name || '';
+const opts = (arr, sel) => arr.map(v => `<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+function waLink(phone, text){
+  let p = String(phone||'').replace(/\D/g,'');
+  if (p.startsWith('0')) p = '62' + p.slice(1);
+  else if (p.startsWith('8')) p = '62' + p;
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function busy(on){ $('#loader').classList.toggle('hidden', !on); }
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); toast('Disalin ✓'); }
+  catch { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Disalin ✓'); }
+}
+function show(view){ ['setupView','authView','appView'].forEach(v => $('#'+v).classList.toggle('hidden', v!==view)); }
+function fail(e){ console.error(e); toast('Gagal: ' + (e?.message || e)); }
+
+/* order math */
+function itemsOf(o){ return o.order_items || []; }
+function orderSell(o){ return itemsOf(o).reduce((a,i)=>a + i.qty*Number(i.sell_price), 0); }
+function orderCost(o){ return itemsOf(o).reduce((a,i)=>a + i.qty*Number(i.cost_price), 0); }
+function orderProfit(o){ return orderSell(o) - orderCost(o) - Number(o.extra_cost||0); }
+function orderTotal(o){ return orderSell(o) + Number(o.shipping_fee||0); }
+const counts = o => !['batal','retur'].includes(o.status);
+
+/* ---------------- boot ---------------- */
+document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
+document.title = APP_NAME + ' — Sistem Dropshipper';
+
+function getCfg(){
+  if (SUPABASE_URL && SUPABASE_KEY) return {url:SUPABASE_URL, key:SUPABASE_KEY};
+  try { return JSON.parse(localStorage.getItem('ds_cfg')||'null'); } catch { return null; }
+}
+async function boot(){
+  const cfg = getCfg();
+  if (!cfg) { show('setupView'); return; }
+  try { sb = supabase.createClient(cfg.url, cfg.key); }
+  catch(e){ $('#cfgErr').textContent = 'Koneksi tidak valid: ' + e.message; show('setupView'); return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((_e, s) => { if (!s && user) { user=null; show('authView'); } });
+  if (session) await enterApp(session.user); else show('authView');
+}
+$('#cfgSave').onclick = async () => {
+  const url = $('#cfgUrl').value.trim().replace(/\/+$/,''), key = $('#cfgKey').value.trim();
+  if (!/^https:\/\/.+/.test(url) || key.length < 20) { $('#cfgErr').textContent = 'URL atau key belum benar.'; return; }
+  try { localStorage.setItem('ds_cfg', JSON.stringify({url,key})); } catch {}
+  boot();
+};
+$('#resetCfg').onclick = () => { try{localStorage.removeItem('ds_cfg')}catch{}; if (SUPABASE_URL) toast('Koneksi diatur di dalam file'); else show('setupView'); };
+
+/* ---------------- auth ---------------- */
+let authMode = 'login';
+$('#tabLogin').onclick = () => setAuthMode('login');
+$('#tabSignup').onclick = () => setAuthMode('signup');
+function setAuthMode(m){
+  authMode = m;
+  $('#tabLogin').classList.toggle('on', m==='login'); $('#tabSignup').classList.toggle('on', m==='signup');
+  $('#authBtn').textContent = m==='login' ? 'Masuk' : 'Buat akun';
+  $('#authErr').textContent = '';
+}
+$('#authForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const email = $('#authEmail').value.trim(), password = $('#authPass').value;
+  $('#authErr').textContent = ''; $('#authBtn').disabled = true;
+  try {
+    if (authMode === 'login') {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await enterApp(data.user);
+    } else {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (data.session) await enterApp(data.user);
+      else { setAuthMode('login'); $('#authErr').style.color='var(--good)'; $('#authErr').textContent = 'Akun dibuat. Cek email untuk konfirmasi, lalu masuk.'; }
+    }
+  } catch(e){ $('#authErr').style.color=''; $('#authErr').textContent = e.message === 'Invalid login credentials' ? 'Email atau password salah.' : e.message; }
+  $('#authBtn').disabled = false;
+};
+$('#logoutBtn').onclick = async () => { await sb.auth.signOut(); user=null; show('authView'); };
+
+async function enterApp(u){
+  user = u; $('#userEmail').textContent = u.email;
+  show('appView');
+  await loadAll();
+  go(currentPage);
+}
+
+/* ---------------- data ---------------- */
+async function loadAll(){
+  busy(true);
+  try {
+    const [st, sup, prod, cust, ord] = await Promise.all([
+      sb.from('store_settings').select('*').maybeSingle(),
+      sb.from('suppliers').select('*').order('name'),
+      sb.from('products').select('*').order('name'),
+      sb.from('customers').select('*').order('name'),
+      sb.from('orders').select('*, order_items(*)').order('order_date',{ascending:false}).order('created_at',{ascending:false}),
+    ]);
+    for (const r of [st,sup,prod,cust,ord]) if (r.error) throw r.error;
+    S.settings = st.data;
+    if (!S.settings) {
+      const { data, error } = await sb.from('store_settings').insert({ store_name:'Toko Saya' }).select().single();
+      if (error) throw error; S.settings = data;
+    }
+    S.suppliers = sup.data; S.products = prod.data; S.customers = cust.data; S.orders = ord.data;
+  } catch(e){
+    if (/relation .* does not exist|Could not find the table/i.test(e.message||''))
+      toast('Tabel belum dibuat — jalankan schema.sql di Supabase');
+    else fail(e);
+  }
+  busy(false);
+}
+
+/* ---------------- router ---------------- */
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => go(b.dataset.page));
+function go(p){
+  currentPage = p;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page===p));
+  ({dashboard:renderDashboard, orders:renderOrders, products:renderProducts, suppliers:renderSuppliers,
+    customers:renderCustomers, reports:renderReports, settings:renderSettings}[p])();
+  window.scrollTo(0,0);
+}
+const rerender = () => go(currentPage);
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+function periodRange(p){
+  const t = today(), d = new Date(t+'T00:00:00');
+  if (p==='today') return [t,t];
+  if (p==='7d'){ const a=new Date(d); a.setDate(a.getDate()-6); return [iso(a), t]; }
+  if (p==='month') return [t.slice(0,8)+'01', t];
+  if (p==='lastmonth'){ const a=new Date(d.getFullYear(), d.getMonth()-1, 1), b=new Date(d.getFullYear(), d.getMonth(), 0); return [iso(a), iso(b)]; }
+  return ['0000-01-01','9999-12-31'];
+}
+function iso(d){ const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); }
+
+function renderDashboard(){
+  const [from,to] = periodRange(ui.dashPeriod);
+  const inP = S.orders.filter(o => o.order_date>=from && o.order_date<=to);
+  const valid = inP.filter(counts);
+  const omzet = valid.reduce((a,o)=>a+orderSell(o),0);
+  const profit = valid.reduce((a,o)=>a+orderProfit(o),0);
+  const pending = S.orders.filter(o=>['baru','dibayar','diproses'].includes(o.status));
+  const needResi = S.orders.filter(o=>o.status==='diproses' && !o.tracking_no);
+
+  // top produk
+  const byProd = {};
+  valid.forEach(o => itemsOf(o).forEach(i => {
+    const k = i.product_name; byProd[k] = byProd[k] || {qty:0, profit:0};
+    byProd[k].qty += i.qty; byProd[k].profit += i.qty*(i.sell_price-i.cost_price);
+  }));
+  const top = Object.entries(byProd).sort((a,b)=>b[1].qty-a[1].qty).slice(0,6);
+  const maxQ = Math.max(1, ...top.map(t=>t[1].qty));
+
+  const stCount = k => S.orders.filter(o=>o.status===k).length;
+
+  $('#page').innerHTML = `
+  <div class="head">
+    <div><h1>Halo, ${esc(S.settings?.store_name||'Dropshipper')} 👋</h1><p>Ringkasan bisnis dropship Anda.</p></div>
+    <div class="row">
+      <select id="dashP" style="width:auto">
+        ${[['today','Hari ini'],['7d','7 hari terakhir'],['month','Bulan ini'],['lastmonth','Bulan lalu'],['all','Semua waktu']]
+          .map(([k,t])=>`<option value="${k}" ${ui.dashPeriod===k?'selected':''}>${t}</option>`).join('')}
+      </select>
+      <button class="btn primary" onclick="openOrder()">+ Pesanan baru</button>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card stat"><div class="k">Omzet (harga jual)</div><div class="v">${rp(omzet)}</div><div class="s">${valid.length} pesanan</div></div>
+    <div class="card stat"><div class="k">Keuntungan bersih</div><div class="v ${profit<0?'neg':'pos'}">${rp(profit)}</div><div class="s">setelah modal &amp; biaya</div></div>
+    <div class="card stat"><div class="k">Margin rata-rata</div><div class="v">${omzet? (profit/omzet*100).toFixed(1):'0'}%</div><div class="s">dari omzet</div></div>
+    <div class="card stat"><div class="k">Perlu diproses</div><div class="v">${pending.length}</div><div class="s">${needResi.length} menunggu resi</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card pad">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Status pesanan</b><button class="btn sm" onclick="go('orders')">Lihat semua</button></div>
+      <div class="bar-list">
+        ${STATUSES.map(s=>`<div class="item"><span>${pill(s.k)}</span><b class="num">${stCount(s.k)}</b></div>`).join('')}
+      </div>
+    </div>
+    <div class="card pad">
+      <b>Produk terlaris</b>
+      <div class="bar-list" style="margin-top:8px">
+        ${top.length ? top.map(([n,v])=>`
+          <div class="item"><span>${esc(n)}</span><span class="num small muted">${v.qty} pcs · ${rp(v.profit)}</span>
+          <div class="bar"><i style="width:${v.qty/maxQ*100}%"></i></div></div>`).join('')
+        : `<div class="empty">Belum ada penjualan di periode ini.</div>`}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="pad row" style="justify-content:space-between"><b>Antrian kerja</b><span class="muted small">pesanan belum dikirim</span></div>
+    ${ordersTable(pending.slice(0,10))}
+  </div>`;
+  $('#dashP').onchange = e => { ui.dashPeriod = e.target.value; renderDashboard(); };
+}
+
+/* =====================================================================
+   PESANAN
+   ===================================================================== */
+function ordersTable(list){
+  if (!list.length) return `<div class="empty">Tidak ada pesanan.</div>`;
+  return `<div class="tbl-wrap"><table>
+    <thead><tr><th>No / Tanggal</th><th>Pelanggan</th><th class="hide-m">Produk</th><th class="num">Total</th><th class="num hide-m">Untung</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(o=>`
+      <tr>
+        <td><b>${esc(o.order_no)}</b><div class="small muted">${fmtDate(o.order_date)} · ${esc(o.channel||'')}</div></td>
+        <td>${esc(o.customer_name)}<div class="small muted">${esc(o.customer_phone||'')}</div></td>
+        <td class="hide-m small">${itemsOf(o).map(i=>`${esc(i.product_name)} ×${i.qty}`).join('<br>')}</td>
+        <td class="num">${rp(orderTotal(o))}</td>
+        <td class="num hide-m ${orderProfit(o)<0?'neg':''}">${rp(orderProfit(o))}</td>
+        <td>${pill(o.status)}${o.tracking_no?`<div class="small muted">${esc(o.courier||'')} ${esc(o.tracking_no)}</div>`:''}</td>
+        <td class="num">
+          ${NEXT_STATUS[o.status]?`<button class="btn sm" title="Lanjut ke: ${esc(statusLabel(NEXT_STATUS[o.status]))}" onclick="advance('${o.id}')">→ ${esc(statusLabel(NEXT_STATUS[o.status]).split(' ')[0])}</button>`:''}
+          <button class="btn sm" onclick="openOrderActions('${o.id}')">Aksi</button>
+        </td>
+      </tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderOrders(){
+  const q = ui.orderQ.toLowerCase();
+  const months = [...new Set(S.orders.map(o=>o.order_date.slice(0,7)))].sort().reverse();
+  let list = S.orders.filter(o =>
+    (ui.orderStatus==='semua' || o.status===ui.orderStatus) &&
+    (!ui.orderMonth || o.order_date.startsWith(ui.orderMonth)) &&
+    (!q || [o.order_no,o.customer_name,o.customer_phone,o.tracking_no,...itemsOf(o).map(i=>i.product_name)].join(' ').toLowerCase().includes(q)));
+  const base = S.orders.filter(o => !ui.orderMonth || o.order_date.startsWith(ui.orderMonth));
+  $('#page').innerHTML = `
+  <div class="head">
+    <div><h1>Pesanan</h1><p>Catat pesanan, teruskan ke supplier, kirim resi ke pembeli.</p></div>
+    <button class="btn primary" onclick="openOrder()">+ Pesanan baru</button>
+  </div>
+  <div class="status-tabs">
+    <button data-s="semua" class="${ui.orderStatus==='semua'?'on':''}">Semua<span class="c">${base.length}</span></button>
+    ${STATUSES.map(s=>`<button data-s="${s.k}" class="${ui.orderStatus===s.k?'on':''}">${s.t}<span class="c">${base.filter(o=>o.status===s.k).length}</span></button>`).join('')}
+  </div>
+  <div class="toolbar">
+    <input class="search" id="oq" placeholder="Cari no, nama, resi, produk…" value="${esc(ui.orderQ)}">
+    <select id="om"><option value="">Semua bulan</option>${months.map(m=>`<option value="${m}" ${ui.orderMonth===m?'selected':''}>${new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</option>`).join('')}</select>
+    <button class="btn" onclick="exportOrdersCSV()">Export CSV</button>
+  </div>
+  <div class="card">${ordersTable(list)}</div>`;
+  document.querySelectorAll('.status-tabs button').forEach(b => b.onclick = () => { ui.orderStatus=b.dataset.s; renderOrders(); });
+  const oq = $('#oq'); oq.oninput = e => { ui.orderQ = e.target.value; clearTimeout(oq._t); oq._t = setTimeout(()=>{ renderOrders(); const n=$('#oq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 250); };
+  $('#om').onchange = e => { ui.orderMonth = e.target.value; renderOrders(); };
+}
+
+async function advance(id){
+  const o = S.orders.find(x=>x.id===id), nx = NEXT_STATUS[o.status];
+  if (nx==='dikirim' && !o.tracking_no) {
+    const r = prompt('Masukkan nomor resi ('+(o.courier||'kurir')+'):');
+    if (r===null) return;
+    return updateOrder(id, {status:nx, tracking_no:r.trim()||null});
+  }
+  updateOrder(id, {status:nx});
+}
+async function updateOrder(id, patch){
+  busy(true);
+  const { data, error } = await sb.from('orders').update(patch).eq('id',id).select('*, order_items(*)').single();
+  busy(false);
+  if (error) return fail(error);
+  S.orders = S.orders.map(o=>o.id===id?data:o);
+  toast('Pesanan diperbarui'); rerender();
+}
+
+function nextOrderNo(date){
+  const d = (date||today()).replace(/-/g,'').slice(2);
+  const pref = 'DS' + d + '-';
+  const n = S.orders.filter(o=>o.order_no.startsWith(pref)).map(o=>parseInt(o.order_no.slice(pref.length))||0);
+  return pref + String((n.length?Math.max(...n):0)+1).padStart(3,'0');
+}
+
+/* ---------- modal helpers ---------- */
+function modal(html, wide){
+  $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal ${wide?'wide':''}">${html}</div></div>`;
+  const bg = $('#modalRoot .modal-bg');
+  bg.addEventListener('mousedown', e => { if (e.target===bg) closeModal(); });
+  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  return bg;
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ---------- form pesanan ---------- */
+let draft = null;
+function openOrder(id){
+  const o = id ? S.orders.find(x=>x.id===id) : null;
+  draft = o ? JSON.parse(JSON.stringify(o)) : {
+    order_no:nextOrderNo(), order_date:today(), customer_id:null, customer_name:'', customer_phone:'', shipping_address:'',
+    channel:'WhatsApp', courier:'JNE', shipping_fee:0, extra_cost:0, status:'baru', tracking_no:'', notes:'', order_items:[]
+  };
+  if (!draft.order_items.length) draft.order_items.push(blankItem());
+  const activeProducts = S.products.filter(p=>p.active || (o && itemsOf(o).some(i=>i.product_id===p.id)));
+  modal(`
+    <div class="mh"><h3>${o?'Edit pesanan '+esc(o.order_no):'Pesanan baru'}</h3><button class="x" data-close>×</button></div>
+    <div class="mb">
+      <div class="grid g3">
+        <div><label>No. pesanan</label><input id="f_no" value="${esc(draft.order_no)}"></div>
+        <div><label>Tanggal</label><input type="date" id="f_date" value="${esc(draft.order_date)}"></div>
+        <div><label>Status</label><select id="f_status">${STATUSES.map(s=>`<option value="${s.k}" ${draft.status===s.k?'selected':''}>${s.t}</option>`).join('')}</select></div>
+      </div>
+      <h4 style="margin:18px 0 8px">Pembeli</h4>
+      <div class="grid g3">
+        <div><label>Pelanggan lama</label><select id="f_cust"><option value="">— pelanggan baru —</option>${S.customers.map(c=>`<option value="${c.id}" ${draft.customer_id===c.id?'selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('')}</select></div>
+        <div><label>Nama penerima *</label><input id="f_cname" value="${esc(draft.customer_name)}"></div>
+        <div><label>No. HP / WA</label><input id="f_cphone" value="${esc(draft.customer_phone||'')}" inputmode="tel"></div>
+        <div class="span2"><label>Alamat lengkap pengiriman</label><textarea id="f_addr" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos">${esc(draft.shipping_address||'')}</textarea></div>
+        <div><label>Kanal penjualan</label><select id="f_channel">${opts(CHANNELS, draft.channel)}</select>
+             <label style="margin-top:10px">Kurir</label><select id="f_courier">${opts(COURIERS, draft.courier)}</select></div>
+      </div>
+      <div id="saveCustWrap" class="small" style="margin-top:8px"><label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="f_savecust" style="width:auto" ${draft.customer_id?'':'checked'}> Simpan sebagai pelanggan</label></div>
+
+      <h4 style="margin:18px 0 8px">Produk</h4>
+      ${activeProducts.length ? '' : `<div class="note" style="margin-bottom:8px">Belum ada produk. Anda tetap bisa mengetik nama &amp; harga manual, atau tambah produk dulu di menu Produk.</div>`}
+      <div class="tbl-wrap"><table class="items-tbl">
+        <thead><tr><th style="min-width:200px">Produk</th><th style="width:70px">Qty</th><th style="width:130px">Modal/pcs</th><th style="width:130px">Jual/pcs</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table></div>
+      <button class="btn sm" id="addItem" style="margin-top:6px">+ Tambah produk</button>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="grid">
+          <div class="grid g2">
+            <div><label>Ongkir (dibayar pembeli)</label><input id="f_ship" inputmode="numeric" value="${Number(draft.shipping_fee)||''}"></div>
+            <div><label>Biaya lain (admin, packing, iklan)</label><input id="f_extra" inputmode="numeric" value="${Number(draft.extra_cost)||''}"></div>
+          </div>
+          <div><label>No. resi</label><input id="f_resi" value="${esc(draft.tracking_no||'')}"></div>
+          <div><label>Catatan</label><textarea id="f_notes" style="min-height:50px">${esc(draft.notes||'')}</textarea></div>
+        </div>
+        <div class="summary" id="sumBox"></div>
+      </div>
+    </div>
+    <div class="mf">
+      ${o?`<button class="btn danger" id="delOrder" style="margin-right:auto">Hapus</button>`:''}
+      <button class="btn" data-close>Batal</button>
+      <button class="btn primary" id="saveOrder">Simpan pesanan</button>
+    </div>`, true);
+
+  const prodOpts = sel => `<option value="">— ketik manual —</option>` + activeProducts.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}${p.stock_status==='habis'?' (habis)':''}</option>`).join('');
+  function drawItems(){
+    $('#itemsBody').innerHTML = draft.order_items.map((it,ix)=>`
+      <tr data-ix="${ix}">
+        <td><select class="i_prod">${prodOpts(it.product_id)}</select>
+            <input class="i_name" placeholder="Nama produk" value="${esc(it.product_name)}" style="margin-top:4px;${it.product_id?'display:none':''}"></td>
+        <td><input class="i_qty" inputmode="numeric" value="${it.qty}"></td>
+        <td><input class="i_cost" inputmode="numeric" value="${Number(it.cost_price)||''}"></td>
+        <td><input class="i_sell" inputmode="numeric" value="${Number(it.sell_price)||''}"></td>
+        <td class="num i_sub">${rp(it.qty*it.sell_price)}</td>
+        <td><button class="btn sm ghost i_del" title="Hapus">✕</button></td>
+      </tr>`).join('');
+    $('#itemsBody').querySelectorAll('tr').forEach(tr=>{
+      const it = draft.order_items[+tr.dataset.ix];
+      tr.querySelector('.i_prod').onchange = e => {
+        const p = S.products.find(x=>x.id===e.target.value);
+        if (p){ Object.assign(it,{product_id:p.id, supplier_id:p.supplier_id, product_name:p.name, cost_price:Number(p.cost_price), sell_price:Number(p.sell_price)}); }
+        else { Object.assign(it,{product_id:null, supplier_id:null}); }
+        drawItems();
+      };
+      tr.querySelector('.i_name').oninput = e => it.product_name = e.target.value;
+      const upd = () => { it.qty = Math.max(1, parseInt(tr.querySelector('.i_qty').value)||1); it.cost_price = num(tr.querySelector('.i_cost').value); it.sell_price = num(tr.querySelector('.i_sell').value);
+        tr.querySelector('.i_sub').textContent = rp(it.qty*it.sell_price); drawSum(); };
+      tr.querySelectorAll('.i_qty,.i_cost,.i_sell').forEach(i=>i.oninput=upd);
+      tr.querySelector('.i_del').onclick = () => { draft.order_items.splice(+tr.dataset.ix,1); if(!draft.order_items.length) draft.order_items.push(blankItem()); drawItems(); };
+    });
+    drawSum();
+  }
+  function drawSum(){
+    draft.shipping_fee = num($('#f_ship').value); draft.extra_cost = num($('#f_extra').value);
+    const sell = orderSell(draft), cost = orderCost(draft), pr = orderProfit(draft);
+    $('#sumBox').innerHTML = `
+      <div class="ln"><span>Total harga jual</span><b>${rp(sell)}</b></div>
+      <div class="ln"><span>Ongkir</span><span>${rp(draft.shipping_fee)}</span></div>
+      <div class="ln tot"><span>Tagihan ke pembeli</span><span>${rp(sell+draft.shipping_fee)}</span></div>
+      <div class="ln muted" style="margin-top:10px"><span>Bayar ke supplier (modal + ongkir)</span><span>${rp(cost+draft.shipping_fee)}</span></div>
+      <div class="ln muted"><span>Biaya lain</span><span>−${rp(draft.extra_cost)}</span></div>
+      <div class="ln tot"><span>Keuntungan</span><span class="${pr<0?'neg':'pos'}">${rp(pr)}</span></div>`;
+  }
+  $('#f_ship').oninput = drawSum; $('#f_extra').oninput = drawSum;
+  $('#addItem').onclick = () => { draft.order_items.push(blankItem()); drawItems(); };
+  $('#f_cust').onchange = e => {
+    const c = S.customers.find(x=>x.id===e.target.value);
+    $('#saveCustWrap').style.display = c ? 'none' : '';
+    if (c){ $('#f_cname').value=c.name; $('#f_cphone').value=c.phone||''; $('#f_addr').value=[c.address,c.city].filter(Boolean).join(', '); }
+  };
+  if (draft.customer_id) $('#saveCustWrap').style.display='none';
+  $('#f_date').onchange = e => { if (!o) $('#f_no').value = nextOrderNo(e.target.value); };
+  $('#saveOrder').onclick = saveOrder;
+  if (o) $('#delOrder').onclick = () => deleteOrder(o.id);
+  drawItems();
+}
+function blankItem(){ return {product_id:null, supplier_id:null, product_name:'', qty:1, cost_price:0, sell_price:0}; }
+
+async function saveOrder(){
+  const isEdit = !!draft.id;
+  const rec = {
+    order_no: $('#f_no').value.trim(), order_date: $('#f_date').value || today(), status: $('#f_status').value,
+    customer_id: $('#f_cust').value || null, customer_name: $('#f_cname').value.trim(), customer_phone: $('#f_cphone').value.trim(),
+    shipping_address: $('#f_addr').value.trim(), channel: $('#f_channel').value, courier: $('#f_courier').value,
+    shipping_fee: num($('#f_ship').value), extra_cost: num($('#f_extra').value),
+    tracking_no: $('#f_resi').value.trim() || null, notes: $('#f_notes').value.trim() || null,
+  };
+  const items = draft.order_items.filter(i => i.product_name.trim());
+  if (!rec.order_no) return toast('No. pesanan wajib diisi');
+  if (!rec.customer_name) return toast('Nama penerima wajib diisi');
+  if (!items.length) return toast('Tambahkan minimal 1 produk');
+  if (S.orders.some(o=>o.order_no===rec.order_no && o.id!==draft.id)) return toast('No. pesanan sudah dipakai');
+
+  $('#saveOrder').disabled = true; busy(true);
+  try {
+    // simpan pelanggan baru
+    if (!rec.customer_id && $('#f_savecust').checked) {
+      const { data:c, error } = await sb.from('customers').insert({ name:rec.customer_name, phone:rec.customer_phone||null, address:rec.shipping_address||null }).select().single();
+      if (error) throw error;
+      S.customers.push(c); S.customers.sort((a,b)=>a.name.localeCompare(b.name)); rec.customer_id = c.id;
+    }
+    let orderId = draft.id;
+    if (isEdit) {
+      const { error } = await sb.from('orders').update(rec).eq('id', orderId); if (error) throw error;
+      const { error:e2 } = await sb.from('order_items').delete().eq('order_id', orderId); if (e2) throw e2;
+    } else {
+      const { data, error } = await sb.from('orders').insert(rec).select().single(); if (error) throw error;
+      orderId = data.id;
+    }
+    const rows = items.map(i => ({ order_id:orderId, product_id:i.product_id||null, supplier_id:i.supplier_id||null,
+      product_name:i.product_name.trim(), qty:i.qty, cost_price:i.cost_price, sell_price:i.sell_price }));
+    const { error:e3 } = await sb.from('order_items').insert(rows); if (e3) throw e3;
+    const { data:full, error:e4 } = await sb.from('orders').select('*, order_items(*)').eq('id', orderId).single(); if (e4) throw e4;
+    S.orders = isEdit ? S.orders.map(o=>o.id===orderId?full:o) : [full, ...S.orders];
+    S.orders.sort((a,b)=> b.order_date.localeCompare(a.order_date) || b.created_at.localeCompare(a.created_at));
+    closeModal(); toast(isEdit?'Pesanan diperbarui':'Pesanan disimpan'); rerender();
+    if (!isEdit) openOrderActions(orderId);
+  } catch(e){ fail(e); }
+  busy(false); const b=$('#saveOrder'); if (b) b.disabled = false;
+}
+async function deleteOrder(id){
+  if (!confirm('Hapus pesanan ini? Tindakan tidak bisa dibatalkan.')) return;
+  busy(true); const { error } = await sb.from('orders').delete().eq('id',id); busy(false);
+  if (error) return fail(error);
+  S.orders = S.orders.filter(o=>o.id!==id); closeModal(); toast('Pesanan dihapus'); rerender();
+}
+
+/* ---------- aksi pesanan & template pesan ---------- */
+function supplierGroups(o){
+  const g = {};
+  itemsOf(o).forEach(i => {
+    const sid = i.supplier_id || (S.products.find(p=>p.id===i.product_id)||{}).supplier_id || 'none';
+    (g[sid] = g[sid] || []).push(i);
+  });
+  return g;
+}
+function msgSupplier(o, sid, items){
+  const st = S.settings||{}, sup = S.suppliers.find(s=>s.id===sid);
+  return [
+    `Halo ${sup?sup.name:'Kak'}, saya mau order dropship:`, '',
+    ...items.map(i=>`• ${i.product_name} × ${i.qty}`), '',
+    `Kirim ke:`, `${o.customer_name}${o.customer_phone?' ('+o.customer_phone+')':''}`, o.shipping_address||'-', '',
+    `Kurir: ${o.courier||'-'}`,
+    `Nama pengirim: ${st.store_name||''}${st.store_phone?' ('+st.store_phone+')':''}`,
+    `Ref: ${o.order_no}`, '',
+    `Mohon info total + ongkir ya. Terima kasih 🙏`
+  ].join('\n');
+}
+function msgInvoice(o){
+  const st = S.settings||{};
+  return [
+    `*${st.store_name||'Invoice'}*`, `Pesanan ${o.order_no} · ${fmtDate(o.order_date)}`, '',
+    ...itemsOf(o).map(i=>`• ${i.product_name} × ${i.qty} = ${rp(i.qty*i.sell_price)}`),
+    `Ongkir (${o.courier||'-'}): ${rp(o.shipping_fee)}`,
+    `*Total: ${rp(orderTotal(o))}*`, '',
+    `Dikirim ke: ${o.customer_name}, ${o.shipping_address||'-'}`,
+    ...(st.payment_info ? ['', 'Pembayaran:', st.payment_info] : []), '',
+    `Terima kasih sudah berbelanja 🙏`
+  ].join('\n');
+}
+function msgResi(o){
+  const st = S.settings||{};
+  return [
+    `Halo ${o.customer_name}, pesanan ${o.order_no} sudah dikirim 🚚`, '',
+    `Kurir: ${o.courier||'-'}`, `No. resi: ${o.tracking_no||'(belum ada)'}`, '',
+    `Terima kasih sudah belanja di ${st.store_name||'toko kami'}!`
+  ].join('\n');
+}
+function openOrderActions(id){
+  const o = S.orders.find(x=>x.id===id); if (!o) return;
+  const groups = supplierGroups(o);
+  const supBlocks = Object.entries(groups).map(([sid, items]) => {
+    const sup = S.suppliers.find(s=>s.id===sid), m = msgSupplier(o, sid, items);
+    return { title: sup ? sup.name : 'Supplier belum ditentukan', phone: sup?.phone, msg:m };
+  });
+  const tabs = [
+    ...supBlocks.map((b,i)=>({k:'sup'+i, t:'Ke supplier'+(supBlocks.length>1?' '+(i+1):''), sub:b.title, phone:b.phone, msg:b.msg})),
+    {k:'inv', t:'Tagihan pembeli', sub:o.customer_name, phone:o.customer_phone, msg:msgInvoice(o)},
+    {k:'resi', t:'Info resi', sub:o.customer_name, phone:o.customer_phone, msg:msgResi(o)},
+  ];
+  modal(`
+    <div class="mh"><h3>${esc(o.order_no)} · ${esc(o.customer_name)}</h3><button class="x" data-close>×</button></div>
+    <div class="mb">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div>${pill(o.status)} <span class="muted small">Total ${rp(orderTotal(o))} · Untung <b class="${orderProfit(o)<0?'neg':'pos'}">${rp(orderProfit(o))}</b></span></div>
+        <div class="row">
+          <select id="qStatus" style="width:auto">${STATUSES.map(s=>`<option value="${s.k}" ${o.status===s.k?'selected':''}>${s.t}</option>`).join('')}</select>
+          <input id="qResi" placeholder="No. resi" value="${esc(o.tracking_no||'')}" style="width:150px">
+          <button class="btn sm primary" id="qSave">Update</button>
+        </div>
+      </div>
+      <div class="status-tabs" id="msgTabs">${tabs.map((t,i)=>`<button data-i="${i}" class="${i===0?'on':''}">${esc(t.t)}</button>`).join('')}</div>
+      <div class="small muted" id="msgSub" style="margin-bottom:6px"></div>
+      <div class="msg-box" id="msgBox"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="msgCopy">Salin pesan</button>
+        <a class="btn primary" id="msgWa" target="_blank" rel="noopener" style="text-decoration:none">Kirim via WhatsApp</a>
+      </div>
+    </div>
+    <div class="mf"><button class="btn" id="editO" style="margin-right:auto">Edit pesanan</button><button class="btn" data-close>Tutup</button></div>`);
+  let cur = 0;
+  const draw = () => {
+    const t = tabs[cur];
+    $('#msgSub').textContent = t.sub + (t.phone ? ' · ' + t.phone : ' · (no. WA belum ada)');
+    $('#msgBox').textContent = t.msg;
+    const wa = $('#msgWa'); wa.href = t.phone ? waLink(t.phone, t.msg) : 'https://wa.me/?text=' + encodeURIComponent(t.msg);
+    document.querySelectorAll('#msgTabs button').forEach((b,i)=>b.classList.toggle('on', i===cur));
+  };
+  document.querySelectorAll('#msgTabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
+  $('#msgCopy').onclick = () => copyText(tabs[cur].msg);
+  $('#editO').onclick = () => openOrder(id);
+  $('#qSave').onclick = async () => { await updateOrder(id, {status:$('#qStatus').value, tracking_no:$('#qResi').value.trim()||null}); openOrderActions(id); };
+  draw();
+}
+
+/* =====================================================================
+   PRODUK
+   ===================================================================== */
+function renderProducts(){
+  const q = ui.productQ.toLowerCase();
+  const list = S.products.filter(p =>
+    (!ui.productSup || p.supplier_id===ui.productSup) &&
+    (!q || [p.name,p.sku,p.category].join(' ').toLowerCase().includes(q)));
+  $('#page').innerHTML = `
+  <div class="head">
+    <div><h1>Produk</h1><p>${S.products.length} produk · harga modal, harga jual &amp; margin.</p></div>
+    <button class="btn primary" onclick="openProduct()">+ Produk</button>
+  </div>
+  <div class="toolbar">
+    <input class="search" id="pq" placeholder="Cari nama, SKU, kategori…" value="${esc(ui.productQ)}">
+    <select id="ps"><option value="">Semua supplier</option>${S.suppliers.map(s=>`<option value="${s.id}" ${ui.productSup===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  </div>
+  <div class="card">${!list.length?`<div class="empty">Belum ada produk. Tambahkan supplier dulu, lalu produk yang ingin Anda jual.</div>`:`
+    <div class="tbl-wrap"><table>
+    <thead><tr><th>Produk</th><th class="hide-m">Supplier</th><th class="num">Modal</th><th class="num">Jual</th><th class="num">Margin</th><th>Stok</th><th></th></tr></thead>
+    <tbody>${list.map(p=>{ const m = p.sell_price - p.cost_price, pct = p.sell_price ? m/p.sell_price*100 : 0; return `
+      <tr style="${p.active?'':'opacity:.5'}">
+        <td><div class="row" style="flex-wrap:nowrap">${p.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" onerror="this.remove()">`:''}
+          <div><b>${esc(p.name)}</b><div class="small muted">${esc([p.sku,p.category].filter(Boolean).join(' · '))}${p.active?'':' · nonaktif'}</div></div></div></td>
+        <td class="hide-m">${esc(supName(p.supplier_id))||'<span class="muted">—</span>'}</td>
+        <td class="num">${rp(p.cost_price)}</td><td class="num">${rp(p.sell_price)}</td>
+        <td class="num ${m<0?'neg':''}">${rp(m)}<div class="small muted">${pct.toFixed(0)}%</div></td>
+        <td><span class="pill stk-${p.stock_status}">${esc(p.stock_status)}</span></td>
+        <td class="num">${p.supplier_link?`<a class="btn sm" href="${esc(p.supplier_link)}" target="_blank" rel="noopener">Link</a> `:''}<button class="btn sm" onclick="openProduct('${p.id}')">Edit</button></td>
+      </tr>`;}).join('')}</tbody></table></div>`}
+  </div>`;
+  const pq = $('#pq'); pq.oninput = e => { ui.productQ = e.target.value; clearTimeout(pq._t); pq._t=setTimeout(()=>{renderProducts(); const n=$('#pq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
+  $('#ps').onchange = e => { ui.productSup = e.target.value; renderProducts(); };
+}
+function openProduct(id){
+  const p = id ? S.products.find(x=>x.id===id) : {name:'',sku:'',category:'',supplier_id:ui.productSup||'',cost_price:0,sell_price:0,weight_g:0,stock_status:'tersedia',supplier_link:'',image_url:'',notes:'',active:true};
+  const mk = S.settings?.default_markup ?? 30;
+  modal(`
+    <div class="mh"><h3>${id?'Edit produk':'Produk baru'}</h3><button class="x" data-close>×</button></div>
+    <div class="mb grid g2">
+      <div class="span2"><label>Nama produk *</label><input id="p_name" value="${esc(p.name)}"></div>
+      <div><label>Supplier</label><select id="p_sup"><option value="">—</option>${S.suppliers.map(s=>`<option value="${s.id}" ${p.supplier_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="grid g2"><div><label>SKU</label><input id="p_sku" value="${esc(p.sku||'')}"></div><div><label>Kategori</label><input id="p_cat" value="${esc(p.category||'')}" list="catList"></div></div>
+      <datalist id="catList">${[...new Set(S.products.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+      <div><label>Harga modal (dari supplier)</label><input id="p_cost" inputmode="numeric" value="${Number(p.cost_price)||''}"></div>
+      <div><label>Harga jual</label><div class="row" style="flex-wrap:nowrap"><input id="p_sell" inputmode="numeric" value="${Number(p.sell_price)||''}">
+           <button class="btn sm" id="p_mk" title="Hitung dari markup">+${mk}%</button></div></div>
+      <div class="span2 note" id="p_marg"></div>
+      <div><label>Berat (gram)</label><input id="p_w" inputmode="numeric" value="${p.weight_g||''}"></div>
+      <div><label>Status stok di supplier</label><select id="p_stock">${['tersedia','terbatas','habis'].map(s=>`<option ${p.stock_status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="span2"><label>Link produk di supplier</label><input id="p_link" value="${esc(p.supplier_link||'')}" placeholder="https://..."></div>
+      <div class="span2"><label>URL foto</label><input id="p_img" value="${esc(p.image_url||'')}" placeholder="https://... (opsional)"></div>
+      <div class="span2"><label>Catatan / deskripsi</label><textarea id="p_notes">${esc(p.notes||'')}</textarea></div>
+      <div class="span2"><label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="p_active" style="width:auto" ${p.active?'checked':''}> Produk aktif (muncul di form pesanan)</label></div>
+    </div>
+    <div class="mf">${id?`<button class="btn danger" id="p_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="p_save">Simpan</button></div>`);
+  const marg = () => { const c=num($('#p_cost').value), s=num($('#p_sell').value), m=s-c;
+    $('#p_marg').innerHTML = `Keuntungan per pcs: <b class="${m<0?'neg':'pos'}">${rp(m)}</b> · margin ${s? (m/s*100).toFixed(1):0}% · markup ${c?(m/c*100).toFixed(1):0}%`; };
+  $('#p_cost').oninput = marg; $('#p_sell').oninput = marg; marg();
+  $('#p_mk').onclick = () => { const c=num($('#p_cost').value); $('#p_sell').value = Math.ceil(c*(1+mk/100)/500)*500; marg(); };
+  $('#p_save').onclick = async () => {
+    const rec = { name:$('#p_name').value.trim(), supplier_id:$('#p_sup').value||null, sku:$('#p_sku').value.trim()||null, category:$('#p_cat').value.trim()||null,
+      cost_price:num($('#p_cost').value), sell_price:num($('#p_sell').value), weight_g:parseInt($('#p_w').value)||0, stock_status:$('#p_stock').value,
+      supplier_link:$('#p_link').value.trim()||null, image_url:$('#p_img').value.trim()||null, notes:$('#p_notes').value.trim()||null, active:$('#p_active').checked };
+    if (!rec.name) return toast('Nama produk wajib diisi');
+    await saveRow('products', id, rec);
+  };
+  if (id) $('#p_del').onclick = () => delRow('products', id, 'Hapus produk ini? Riwayat pesanan tetap tersimpan.');
+}
+
+/* =====================================================================
+   SUPPLIER
+   ===================================================================== */
+function renderSuppliers(){
+  const q = ui.supQ.toLowerCase();
+  const list = S.suppliers.filter(s => !q || [s.name,s.phone,s.platform,s.address].join(' ').toLowerCase().includes(q));
+  const stats = id => {
+    const items = S.orders.filter(counts).flatMap(o=>itemsOf(o)).filter(i=>i.supplier_id===id);
+    return { qty: items.reduce((a,i)=>a+i.qty,0), cost: items.reduce((a,i)=>a+i.qty*i.cost_price,0) };
+  };
+  $('#page').innerHTML = `
+  <div class="head"><div><h1>Supplier</h1><p>Tempat Anda mengambil barang.</p></div><button class="btn primary" onclick="openSupplier()">+ Supplier</button></div>
+  <div class="toolbar"><input class="search" id="sq" placeholder="Cari supplier…" value="${esc(ui.supQ)}"></div>
+  <div class="card">${!list.length?`<div class="empty">Belum ada supplier.</div>`:`
+    <div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="hide-m">Platform</th><th class="num">Produk</th><th class="num">Terjual</th><th class="num hide-m">Total belanja</th><th></th></tr></thead>
+    <tbody>${list.map(s=>{const st=stats(s.id); return `<tr>
+      <td><b>${esc(s.name)}</b><div class="small muted">${esc(s.phone||'')}${s.address?' · '+esc(s.address):''}</div></td>
+      <td class="hide-m">${esc(s.platform||'')}</td>
+      <td class="num">${S.products.filter(p=>p.supplier_id===s.id).length}</td>
+      <td class="num">${st.qty}</td><td class="num hide-m">${rp(st.cost)}</td>
+      <td class="num">${s.phone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(s.phone,'Halo '+s.name+', ')}">WA</a> `:''}${s.link?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(s.link)}">Toko</a> `:''}<button class="btn sm" onclick="openSupplier('${s.id}')">Edit</button></td>
+    </tr>`;}).join('')}</tbody></table></div>`}</div>`;
+  const sq=$('#sq'); sq.oninput = e => { ui.supQ=e.target.value; clearTimeout(sq._t); sq._t=setTimeout(()=>{renderSuppliers(); const n=$('#sq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
+}
+function openSupplier(id){
+  const s = id ? S.suppliers.find(x=>x.id===id) : {name:'',phone:'',platform:'WhatsApp',link:'',address:'',notes:''};
+  modal(`
+    <div class="mh"><h3>${id?'Edit supplier':'Supplier baru'}</h3><button class="x" data-close>×</button></div>
+    <div class="mb grid g2">
+      <div><label>Nama supplier *</label><input id="s_name" value="${esc(s.name)}"></div>
+      <div><label>No. WA</label><input id="s_phone" value="${esc(s.phone||'')}" inputmode="tel"></div>
+      <div><label>Platform</label><select id="s_plat">${opts(PLATFORMS, s.platform)}</select></div>
+      <div><label>Link toko</label><input id="s_link" value="${esc(s.link||'')}" placeholder="https://..."></div>
+      <div class="span2"><label>Alamat / kota gudang</label><input id="s_addr" value="${esc(s.address||'')}"></div>
+      <div class="span2"><label>Catatan (syarat dropship, jam proses, rekening)</label><textarea id="s_notes">${esc(s.notes||'')}</textarea></div>
+    </div>
+    <div class="mf">${id?`<button class="btn danger" id="s_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="s_save">Simpan</button></div>`);
+  $('#s_save').onclick = async () => {
+    const rec = { name:$('#s_name').value.trim(), phone:$('#s_phone').value.trim()||null, platform:$('#s_plat').value, link:$('#s_link').value.trim()||null,
+      address:$('#s_addr').value.trim()||null, notes:$('#s_notes').value.trim()||null };
+    if (!rec.name) return toast('Nama supplier wajib diisi');
+    await saveRow('suppliers', id, rec);
+  };
+  if (id) $('#s_del').onclick = () => delRow('suppliers', id, 'Hapus supplier ini? Produknya tetap ada tanpa supplier.');
+}
+
+/* =====================================================================
+   PELANGGAN
+   ===================================================================== */
+function renderCustomers(){
+  const q = ui.custQ.toLowerCase();
+  const list = S.customers.filter(c => !q || [c.name,c.phone,c.city,c.address].join(' ').toLowerCase().includes(q));
+  const st = id => { const os = S.orders.filter(o=>o.customer_id===id && counts(o)); return { n:os.length, total:os.reduce((a,o)=>a+orderTotal(o),0), last:os[0]?.order_date }; };
+  $('#page').innerHTML = `
+  <div class="head"><div><h1>Pelanggan</h1><p>${S.customers.length} pelanggan tersimpan.</p></div><button class="btn primary" onclick="openCustomer()">+ Pelanggan</button></div>
+  <div class="toolbar"><input class="search" id="cq" placeholder="Cari nama, HP, kota…" value="${esc(ui.custQ)}"></div>
+  <div class="card">${!list.length?`<div class="empty">Belum ada pelanggan. Pelanggan otomatis tersimpan saat membuat pesanan.</div>`:`
+    <div class="tbl-wrap"><table><thead><tr><th>Nama</th><th class="hide-m">Alamat</th><th class="num">Order</th><th class="num">Total belanja</th><th></th></tr></thead>
+    <tbody>${list.map(c=>{const s=st(c.id); return `<tr>
+      <td><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone||'')}</div></td>
+      <td class="hide-m small">${esc([c.address,c.city].filter(Boolean).join(', '))}</td>
+      <td class="num">${s.n}${s.last?`<div class="small muted">${fmtDate(s.last)}</div>`:''}</td><td class="num">${rp(s.total)}</td>
+      <td class="num">${c.phone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(c.phone,'Halo '+c.name+', ')}">WA</a> `:''}<button class="btn sm" onclick="openCustomer('${c.id}')">Edit</button></td>
+    </tr>`;}).join('')}</tbody></table></div>`}</div>`;
+  const cq=$('#cq'); cq.oninput = e => { ui.custQ=e.target.value; clearTimeout(cq._t); cq._t=setTimeout(()=>{renderCustomers(); const n=$('#cq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
+}
+function openCustomer(id){
+  const c = id ? S.customers.find(x=>x.id===id) : {name:'',phone:'',address:'',city:'',notes:''};
+  modal(`
+    <div class="mh"><h3>${id?'Edit pelanggan':'Pelanggan baru'}</h3><button class="x" data-close>×</button></div>
+    <div class="mb grid g2">
+      <div><label>Nama *</label><input id="c_name" value="${esc(c.name)}"></div>
+      <div><label>No. HP / WA</label><input id="c_phone" value="${esc(c.phone||'')}" inputmode="tel"></div>
+      <div class="span2"><label>Alamat</label><textarea id="c_addr">${esc(c.address||'')}</textarea></div>
+      <div><label>Kota</label><input id="c_city" value="${esc(c.city||'')}"></div>
+      <div><label>Catatan</label><input id="c_notes" value="${esc(c.notes||'')}"></div>
+    </div>
+    <div class="mf">${id?`<button class="btn danger" id="c_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="c_save">Simpan</button></div>`);
+  $('#c_save').onclick = async () => {
+    const rec = { name:$('#c_name').value.trim(), phone:$('#c_phone').value.trim()||null, address:$('#c_addr').value.trim()||null, city:$('#c_city').value.trim()||null, notes:$('#c_notes').value.trim()||null };
+    if (!rec.name) return toast('Nama wajib diisi');
+    await saveRow('customers', id, rec);
+  };
+  if (id) $('#c_del').onclick = () => delRow('customers', id, 'Hapus pelanggan ini? Riwayat pesanan tetap tersimpan.');
+}
+
+/* ---------- simpan/hapus generik ---------- */
+async function saveRow(table, id, rec){
+  busy(true);
+  const q = id ? sb.from(table).update(rec).eq('id',id) : sb.from(table).insert(rec);
+  const { data, error } = await q.select().single();
+  busy(false);
+  if (error) return fail(error);
+  const key = {products:'products', suppliers:'suppliers', customers:'customers'}[table];
+  S[key] = id ? S[key].map(x=>x.id===id?data:x) : [...S[key], data];
+  S[key].sort((a,b)=>a.name.localeCompare(b.name));
+  closeModal(); toast('Tersimpan'); rerender();
+}
+async function delRow(table, id, msg){
+  if (!confirm(msg)) return;
+  busy(true); const { error } = await sb.from(table).delete().eq('id',id); busy(false);
+  if (error) return fail(error);
+  S[table] = S[table].filter(x=>x.id!==id);
+  if (table==='products') S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.product_id===id) i.product_id=null; }));
+  if (table==='suppliers') { S.products.forEach(p=>{ if(p.supplier_id===id) p.supplier_id=null; }); S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.supplier_id===id) i.supplier_id=null; })); }
+  if (table==='customers') S.orders.forEach(o=>{ if(o.customer_id===id) o.customer_id=null; });
+  closeModal(); toast('Dihapus'); rerender();
+}
+
+/* =====================================================================
+   LAPORAN
+   ===================================================================== */
+function renderReports(){
+  if (!ui.repFrom) { const [a,b] = periodRange('month'); ui.repFrom=a; ui.repTo=b; }
+  const inR = S.orders.filter(o => o.order_date>=ui.repFrom && o.order_date<=ui.repTo);
+  const valid = inR.filter(counts);
+  const omzet = valid.reduce((a,o)=>a+orderSell(o),0), modal_ = valid.reduce((a,o)=>a+orderCost(o),0),
+        extra = valid.reduce((a,o)=>a+Number(o.extra_cost||0),0), ship = valid.reduce((a,o)=>a+Number(o.shipping_fee||0),0),
+        profit = omzet - modal_ - extra;
+  const retur = inR.filter(o=>o.status==='retur'), batal = inR.filter(o=>o.status==='batal');
+  const returLoss = retur.reduce((a,o)=>a+Number(o.extra_cost||0),0);
+
+  const group = (keyFn) => { const g={}; valid.forEach(o=>itemsOf(o).forEach(i=>{ const k=keyFn(o,i); g[k]=g[k]||{qty:0,omzet:0,modal:0}; g[k].qty+=i.qty; g[k].omzet+=i.qty*i.sell_price; g[k].modal+=i.qty*i.cost_price; })); return Object.entries(g).sort((a,b)=>(b[1].omzet-b[1].modal)-(a[1].omzet-a[1].modal)); };
+  const byProd = group((o,i)=>i.product_name), bySup = group((o,i)=>supName(i.supplier_id)||'(tanpa supplier)'), byCh = group(o=>o.channel||'Lainnya');
+  // harian
+  const daily = {}; valid.forEach(o=>{ daily[o.order_date]=daily[o.order_date]||{n:0,omzet:0,profit:0}; daily[o.order_date].n++; daily[o.order_date].omzet+=orderSell(o); daily[o.order_date].profit+=orderProfit(o); });
+  const days = Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0]));
+  const maxP = Math.max(1, ...days.map(d=>Math.abs(d[1].profit)));
+
+  const tbl = (title, rows) => `<div class="card"><div class="pad"><b>${title}</b></div>${!rows.length?`<div class="empty">Tidak ada data.</div>`:`<div class="tbl-wrap"><table>
+    <thead><tr><th>Nama</th><th class="num">Qty</th><th class="num">Omzet</th><th class="num hide-m">Modal</th><th class="num">Untung kotor</th></tr></thead>
+    <tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.qty}</td><td class="num">${rp(v.omzet)}</td><td class="num hide-m">${rp(v.modal)}</td><td class="num">${rp(v.omzet-v.modal)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+
+  $('#page').innerHTML = `
+  <div class="head"><div><h1>Laporan</h1><p>Laba rugi dropship per periode.</p></div>
+    <div class="row"><input type="date" id="rf" value="${ui.repFrom}" style="width:auto"> s/d <input type="date" id="rt" value="${ui.repTo}" style="width:auto">
+    <select id="rq" style="width:auto"><option value="">Cepat…</option><option value="today">Hari ini</option><option value="7d">7 hari</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option><option value="all">Semua</option></select>
+    <button class="btn" onclick="exportOrdersCSV(true)">Export CSV</button></div></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card stat"><div class="k">Omzet</div><div class="v">${rp(omzet)}</div><div class="s">${valid.length} pesanan valid</div></div>
+    <div class="card stat"><div class="k">Modal barang</div><div class="v">${rp(modal_)}</div><div class="s">+ ongkir diteruskan ${rp(ship)}</div></div>
+    <div class="card stat"><div class="k">Biaya lain</div><div class="v">${rp(extra)}</div><div class="s">admin, packing, iklan</div></div>
+    <div class="card stat"><div class="k">Laba bersih</div><div class="v ${profit<0?'neg':'pos'}">${rp(profit)}</div><div class="s">${batal.length} batal · ${retur.length} retur${returLoss?` (biaya ${rp(returLoss)})`:''}</div></div>
+  </div>
+  <div class="card pad" style="margin-bottom:14px"><b>Laba harian</b>
+    ${!days.length?`<div class="empty">Tidak ada data.</div>`:`<div class="bar-list" style="margin-top:8px">${days.map(([d,v])=>`
+      <div class="item"><span>${fmtDate(d)} <span class="muted small">· ${v.n} order · omzet ${rp(v.omzet)}</span></span><b class="num ${v.profit<0?'neg':''}">${rp(v.profit)}</b>
+      <div class="bar"><i style="width:${Math.abs(v.profit)/maxP*100}%;${v.profit<0?'background:var(--bad)':''}"></i></div></div>`).join('')}</div>`}
+  </div>
+  <div class="grid g2">${tbl('Per produk', byProd)}${tbl('Per supplier', bySup)}</div>
+  <div style="margin-top:12px">${tbl('Per kanal penjualan', byCh)}</div>`;
+  $('#rf').onchange = e => { ui.repFrom = e.target.value; renderReports(); };
+  $('#rt').onchange = e => { ui.repTo = e.target.value; renderReports(); };
+  $('#rq').onchange = e => { if(!e.target.value) return; const [a,b]=periodRange(e.target.value); ui.repFrom=a==='0000-01-01'?(S.orders.at(-1)?.order_date||a):a; ui.repTo=b==='9999-12-31'?today():b; renderReports(); };
+}
+
+function exportOrdersCSV(useReportRange){
+  let list = S.orders;
+  if (useReportRange) list = list.filter(o=>o.order_date>=ui.repFrom && o.order_date<=ui.repTo);
+  const head = ['No','Tanggal','Status','Kanal','Pelanggan','HP','Alamat','Produk','Qty','Modal','Jual','Ongkir','Biaya lain','Total tagihan','Untung','Kurir','Resi'];
+  const rows = list.map(o=>[o.order_no,o.order_date,statusLabel(o.status),o.channel,o.customer_name,o.customer_phone,o.shipping_address,
+    itemsOf(o).map(i=>i.product_name+' x'+i.qty).join('; '), itemsOf(o).reduce((a,i)=>a+i.qty,0), orderCost(o), orderSell(o),
+    o.shipping_fee, o.extra_cost, orderTotal(o), orderProfit(o), o.courier, o.tracking_no]);
+  const csv = [head, ...rows].map(r=>r.map(v=>{ const s=String(v??''); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'pesanan-dropship-' + today() + '.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+/* =====================================================================
+   PENGATURAN
+   ===================================================================== */
+function renderSettings(){
+  const st = S.settings || {};
+  $('#page').innerHTML = `
+  <div class="head"><div><h1>Pengaturan</h1><p>Dipakai di template pesan WhatsApp.</p></div></div>
+  <div class="card pad grid g2" style="max-width:760px">
+    <div><label>Nama toko (nama pengirim)</label><input id="st_name" value="${esc(st.store_name||'')}"></div>
+    <div><label>No. HP toko</label><input id="st_phone" value="${esc(st.store_phone||'')}" inputmode="tel"></div>
+    <div class="span2"><label>Info pembayaran (muncul di tagihan pembeli)</label><textarea id="st_pay" placeholder="BCA 1234567890 a.n. Nama Anda&#10;DANA/OVO 08xx">${esc(st.payment_info||'')}</textarea></div>
+    <div><label>Markup default (%)</label><input id="st_mk" inputmode="numeric" value="${st.default_markup ?? 30}"></div>
+    <div style="align-self:end"><button class="btn primary" id="st_save">Simpan pengaturan</button></div>
+  </div>
+  <div class="card pad" style="max-width:760px;margin-top:14px">
+    <b>Alur kerja dropship</b>
+    <ol class="muted" style="margin:8px 0 0;padding-left:18px">
+      <li>Tambah <b>Supplier</b> dan <b>Produk</b> (harga modal + harga jual).</li>
+      <li>Pembeli order → buat <b>Pesanan</b>, kirim <i>Tagihan pembeli</i> via WhatsApp.</li>
+      <li>Setelah dibayar → status <b>Dibayar</b>, lalu kirim pesan <i>Ke supplier</i> dan ubah ke <b>Diteruskan ke supplier</b>.</li>
+      <li>Supplier kirim resi → isi resi, status <b>Dikirim</b>, kirim <i>Info resi</i> ke pembeli.</li>
+      <li>Barang sampai → <b>Selesai</b>. Pantau laba di <b>Laporan</b>.</li>
+    </ol>
+  </div>`;
+  $('#st_save').onclick = async () => {
+    const rec = { store_name:$('#st_name').value.trim()||'Toko Saya', store_phone:$('#st_phone').value.trim()||null,
+      payment_info:$('#st_pay').value.trim()||null, default_markup:num($('#st_mk').value) };
+    busy(true);
+    const { data, error } = await sb.from('store_settings').update(rec).eq('user_id', user.id).select().single();
+    busy(false);
+    if (error) return fail(error);
+    S.settings = data; toast('Pengaturan disimpan');
+  };
+}
+
+boot();
+</script>
+</body>
+</html>
