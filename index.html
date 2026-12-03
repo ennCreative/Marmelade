@@ -2,1065 +2,565 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DropDesk — Sistem Dropshipper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toko Online</title>
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f6f4; --panel:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e3e6e2;
-  --accent:#0f6b5c; --accent-2:#e7f2ef; --warn:#b45309; --warn-2:#fdf3e4;
-  --bad:#b42318; --bad-2:#fdecea; --good:#157f3b; --good-2:#e6f4ea;
-  --info:#1d4ed8; --info-2:#e8eefc; --radius:12px;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+  --accent:#0f6b5c; --accent-2:color-mix(in srgb,var(--accent) 10%,#fff); --accent-3:color-mix(in srgb,var(--accent) 22%,#fff);
+  --bg:#f6f6f4; --panel:#fff; --ink:#1a1d1c; --muted:#6c7370; --line:#e6e7e3;
+  --good:#157f3b; --good-2:#e6f4ea; --warn:#a45a06; --warn-2:#fdf3e4; --bad:#b42318; --bad-2:#fdecea;
+  --r:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
 a{color:var(--accent)}
 .hidden{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
 
-/* ---------- layout ---------- */
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-.side{background:#14201c;color:#cfd8d4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;padding:4px 8px 18px}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-size:15px}
-.nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
-.nav-btn:hover{background:rgba(255,255,255,.06)}
-.nav-btn.active{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
-.nav-btn .ic{width:18px;text-align:center;opacity:.9}
-.side .foot{margin-top:auto;font-size:12px;color:#8fa19a;padding:8px;border-top:1px solid rgba(255,255,255,.08)}
-.side .foot button{background:none;border:0;color:#cfd8d4;padding:0;cursor:pointer;text-decoration:underline}
-main{padding:24px 28px 90px;max-width:1200px;width:100%;min-width:0}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.head h1{font-size:22px;margin:0}
-.head p{margin:2px 0 0;color:var(--muted)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* header */
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;color:var(--ink);min-width:0}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.logo span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{margin-left:auto;display:flex;gap:6px}
+.icon-btn{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px}
+.icon-btn:hover{border-color:#cfd2cc}
+.count{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;border-radius:99px;min-width:20px;height:20px;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
 
-/* ---------- components ---------- */
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-.pad{padding:16px}
-.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
-.btn:hover{border-color:#c9cec9}
+/* hero */
+.hero{margin:18px 0 8px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));color:#fff;min-height:170px;display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+.hero .txt{position:relative;padding:26px}
+.hero h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.01em}
+.hero p{margin:6px 0 0;opacity:.92}
+.closed{margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--warn-2);color:#7a4a06;border:1px solid #f3d19c;font-weight:600}
+
+/* toolbar */
+.tools{display:flex;gap:10px;align-items:center;margin:18px 0 12px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px 0 40px;background:#fff;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:19px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;text-align:left;padding:0}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.pimg{aspect-ratio:1/1;background:var(--accent-2);position:relative;overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pimg .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--accent);opacity:.5}
+.soldout{position:absolute;top:10px;left:10px;background:rgba(20,20,20,.8);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pbody{padding:12px 14px 14px}
+.pcat{font-size:12px;color:var(--muted);font-weight:600}
+.pname{font-weight:600;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;min-height:2.7em}
+.price{font-weight:800;font-size:16px}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.skel{background:linear-gradient(90deg,#eee 0%,#f6f6f6 50%,#eee 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);aspect-ratio:3/4}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* buttons/forms */
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{filter:brightness(1.07)}
-.btn.danger{color:var(--bad)}
-.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
-.btn.ghost{border-color:transparent;background:transparent}
+.btn.block{width:100%}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:default}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
-textarea{min-height:70px;resize:vertical}
-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
-.grid{display:grid;gap:12px}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.span2{grid-column:span 2}
-.stat{padding:16px}
-.stat .k{color:var(--muted);font-size:12.5px;font-weight:600}
-.stat .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
-.stat .s{color:var(--muted);font-size:12px;margin-top:2px}
-.search{max-width:260px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.toolbar select{width:auto}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 5px}
+.field{margin-bottom:12px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.field textarea{min-height:78px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--bad);font-size:13.5px;min-height:20px;margin:4px 0}
 
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfa;position:sticky;top:0}
-tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#fafcfb}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tbl-wrap{overflow:auto}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.strong{font-weight:700}
-.empty{padding:36px;text-align:center;color:var(--muted)}
+/* overlay / sheet */
+.overlay{position:fixed;inset:0;background:rgba(15,18,17,.45);z-index:50;display:flex;justify-content:flex-end;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:.6}}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sheet .sh h3{margin:0;font-size:17px}
+.sheet .sb{padding:16px 18px;overflow:auto;flex:1}
+.sheet .sf{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+.x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--muted)}
+.modal{margin:auto;background:#fff;border-radius:20px;width:calc(100% - 28px);max-width:860px;max-height:calc(100% - 28px);overflow:auto;animation:pop .18s ease-out;position:relative}
+.overlay.center{justify-content:center;align-items:center}
+@keyframes pop{from{transform:scale(.97);opacity:.5}}
+.pd{display:grid;grid-template-columns:1fr 1fr}
+.pd .pimg{aspect-ratio:1/1;border-radius:20px 0 0 20px}
+.pd .info{padding:26px;display:flex;flex-direction:column}
+.pd h2{margin:4px 0 6px;font-size:22px;line-height:1.25}
+.pd .price{font-size:24px;margin-bottom:12px}
+.desc{white-space:pre-wrap;color:#3d4441;font-size:14.5px;margin-bottom:18px;flex:1}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.qty button{width:38px;height:38px;border:0;background:#fff;font-size:18px;cursor:pointer}
+.qty span{min-width:34px;text-align:center;font-weight:700}
+.modal .x{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.9);border-radius:99px;width:36px;height:36px;z-index:2}
 
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
-.st-baru{background:var(--info-2);color:var(--info)}
-.st-dibayar{background:#efe9fb;color:#6d28d9}
-.st-diproses{background:var(--warn-2);color:var(--warn)}
-.st-dikirim{background:#e6f3fb;color:#0369a1}
-.st-selesai{background:var(--good-2);color:var(--good)}
-.st-batal{background:#eef0ee;color:#5b625e}
-.st-retur{background:var(--bad-2);color:var(--bad)}
-.stk-tersedia{background:var(--good-2);color:var(--good)}
-.stk-terbatas{background:var(--warn-2);color:var(--warn)}
-.stk-habis{background:var(--bad-2);color:var(--bad)}
-.pos{color:var(--good)} .neg{color:var(--bad)}
+.citem{display:grid;grid-template-columns:60px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.citem .pimg{width:60px;height:60px;border-radius:10px}
+.citem .pimg .ph{font-size:20px}
+.citem .nm{font-weight:600;font-size:14px;line-height:1.3}
+.citem .rm{border:0;background:none;color:var(--muted);font-size:12.5px;cursor:pointer;padding:0;margin-top:4px;text-decoration:underline}
+.sum .ln{display:flex;justify-content:space-between;padding:3px 0;font-size:14.5px}
+.sum .tot{font-weight:800;font-size:17px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.note{font-size:13px;color:var(--muted);background:#fafaf8;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:10px 0}
 
-.status-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.status-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;font-weight:600}
-.status-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.status-tabs .c{opacity:.6;margin-left:4px}
+/* invoice */
+.inv{max-width:620px;margin:20px auto 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card .in{padding:20px}
+.steps{display:flex;gap:0;margin:6px 0 2px}
+.step{flex:1;text-align:center;font-size:11.5px;color:var(--muted);font-weight:600;position:relative}
+.step .dot{width:22px;height:22px;border-radius:99px;margin:0 auto 6px;background:#e9eae6;display:grid;place-items:center;font-size:11px;color:#fff;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:3px;background:#e9eae6}
+.step:first-child::before{display:none}
+.step.done{color:var(--ink)}
+.step.done .dot,.step.done::before{background:var(--accent)}
+.banner{border-radius:14px;padding:14px 16px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.banner.ok{background:var(--good-2);color:var(--good)}
+.banner.wait{background:var(--warn-2);color:#7a4a06}
+.banner.bad{background:var(--bad-2);color:var(--bad)}
+.banner.info{background:var(--accent-2);color:color-mix(in srgb,var(--accent) 80%,#000)}
+.total-big{font-size:32px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qris{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;max-width:340px;margin:14px auto}
+.qris img{width:100%;border-radius:8px}
+.howto{margin:8px 0 0;padding-left:20px;color:#3d4441;font-size:14px}
+.howto li{margin:3px 0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
-.bar-list .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.bar-list .item:last-child{border-bottom:0}
-.bar{grid-column:1/-1;height:6px;background:var(--accent-2);border-radius:6px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:#1a1d1c;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 18px}
+footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--muted);font-size:13.5px;text-align:center}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:99px;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 
-/* ---------- modal ---------- */
-.modal-bg{position:fixed;inset:0;background:rgba(15,22,19,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
-.modal{width:100%;max-width:720px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.modal.wide{max-width:920px}
-.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
-.modal .mh h3{margin:0;font-size:17px}
-.modal .mb{padding:18px}
-.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
-.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
-.items-tbl td,.items-tbl th{padding:6px}
-.items-tbl input,.items-tbl select{padding:6px 8px}
-.summary{background:#fafbfa;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.summary .ln{display:flex;justify-content:space-between;padding:2px 0}
-.summary .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:700}
-.msg-box{white-space:pre-wrap;background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
-
-/* ---------- auth / setup ---------- */
-.center{min-height:100vh;display:grid;place-items:center;padding:20px}
-.auth{width:100%;max-width:400px}
-.auth .brand{color:var(--ink);justify-content:center;padding:0 0 18px;font-size:20px}
-.auth .brand .logo{color:#fff}
-.tabs2{display:flex;background:#eef0ee;border-radius:10px;padding:3px;margin-bottom:14px}
-.tabs2 button{flex:1;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
-.tabs2 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.note{font-size:12.5px;color:var(--muted);background:#fafbfa;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.err{color:var(--bad);font-size:13px;min-height:18px}
-
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14201c;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
-#toast.show{opacity:1}
-.loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--accent);z-index:100;animation:ld 1s infinite linear;transform-origin:left}
-@keyframes ld{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
-
-/* ---------- mobile ---------- */
-@media (max-width:860px){
-  .app{grid-template-columns:1fr}
-  .side{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:40;justify-content:space-around;gap:0}
-  .side .brand,.side .foot{display:none}
-  .nav-btn{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;align-items:center}
-  .nav-btn .ic{font-size:17px}
-  main{padding:16px 14px 90px}
-  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .g3,.g2{grid-template-columns:1fr}
-  .span2{grid-column:auto}
-  .search{max-width:none;flex:1 1 100%}
-  .toolbar select{flex:1}
-  .status-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .status-tabs button{flex:none}
-  #toast{bottom:84px}
-  .head .row{width:100%}
-  .hide-m{display:none}
+@media (max-width:900px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pbody{padding:10px 11px 12px}
+  .pname{font-size:14px}
+  .price{font-size:15px}
+  .hero{min-height:140px;border-radius:16px}
+  .hero h1{font-size:23px}
+  .hero .txt{padding:18px}
+  .pd{grid-template-columns:1fr}
+  .pd .pimg{border-radius:20px 20px 0 0}
+  .pd .info{padding:18px}
+  .overlay.center{align-items:flex-end}
+  .modal{width:100%;max-height:92%;border-radius:20px 20px 0 0;margin:0}
+  .sheet{max-width:none}
+  .icon-btn .lbl{display:none}
+  .total-big{font-size:27px}
 }
 </style>
 </head>
 <body>
-<div id="loader" class="loading hidden"></div>
-<div id="toast"></div>
-
-<!-- ============ SETUP (koneksi Supabase) ============ -->
-<section id="setupView" class="center hidden">
-  <div class="card pad auth">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
-    <h3 style="margin:0 0 6px">Hubungkan database</h3>
-    <p class="muted" style="margin:0 0 14px">Tempel URL Web App dari Google Apps Script (Terapkan → Deployment baru → Aplikasi web).</p>
-    <div class="grid">
-      <div><label>URL Web App</label><input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
-      <div class="err" id="cfgErr"></div>
-      <button class="btn primary" id="cfgSave">Simpan &amp; lanjut</button>
-      <div class="note">Tips: isi juga <b>API_URL</b> di bagian atas skrip file ini supaya layar ini tidak muncul lagi di perangkat lain.</div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./" id="homeLink"><span class="mark" id="logoMark">•</span><span id="storeName">Memuat…</span></a>
+    <div class="hbtn">
+      <button class="icon-btn" id="trackBtn" title="Lacak pesanan">📦 <span class="lbl">Lacak pesanan</span></button>
+      <button class="icon-btn" id="cartBtn" title="Keranjang">🛒 <span class="lbl">Keranjang</span><span class="count hidden" id="cartCount">0</span></button>
     </div>
   </div>
-</section>
+</header>
 
-<!-- ============ LOGIN ============ -->
-<section id="authView" class="center hidden">
-  <div class="card pad auth">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
-    <form id="authForm" class="grid">
-      <div><label>Password akses</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
-      <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="authRemember" style="width:auto" checked> Ingat di perangkat ini</label>
-      <div class="err" id="authErr"></div>
-      <button class="btn primary" id="authBtn" type="submit">Masuk</button>
-      <div class="note">Login pertama kali: password yang Anda ketik (min. 6 karakter) otomatis menjadi password akses.</div>
-    </form>
-    <p class="small muted" style="text-align:center;margin:12px 0 0"><button class="btn ghost sm" id="resetCfg">Ganti koneksi database</button></p>
-  </div>
-</section>
-
-<!-- ============ APP ============ -->
-<div id="appView" class="app hidden">
-  <aside class="side">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
-    <button class="nav-btn" data-page="dashboard"><span class="ic">◧</span>Dashboard</button>
-    <button class="nav-btn" data-page="orders"><span class="ic">🧾</span>Pesanan</button>
-    <button class="nav-btn" data-page="products"><span class="ic">📦</span>Produk</button>
-    <button class="nav-btn" data-page="suppliers"><span class="ic">🏭</span>Supplier</button>
-    <button class="nav-btn" data-page="customers"><span class="ic">👥</span>Pelanggan</button>
-    <button class="nav-btn" data-page="reports"><span class="ic">📈</span>Laporan</button>
-    <button class="nav-btn" data-page="settings"><span class="ic">⚙</span>Pengaturan</button>
-    <div class="foot"><div id="userEmail" style="word-break:break-all"></div><button id="logoutBtn">Keluar</button></div>
-  </aside>
-  <main id="page"></main>
-</div>
-
-<div id="modalRoot"></div>
+<main class="wrap" id="view"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<a class="btn wa fab hidden" id="waFab" target="_blank" rel="noopener">💬 Chat admin</a>
+<div id="layer"></div>
+<div id="toast"></div>
 
 <script>
 /* =====================================================================
-   KONFIGURASI — isi agar tidak perlu input manual di layar "Hubungkan database"
+   KONFIGURASI — sama dengan API_URL di admin.html
    ===================================================================== */
-const API_URL  = 'https://script.google.com/macros/s/AKfycbxu2eUZgGZxO5QpeUhP7jNtw1-bh8pGe9ZasdwVyDCZb94G0ziebUKAK3o_gmW1uyAovg/exec';   // URL Web App Apps Script, contoh: 'https://script.google.com/macros/s/AKfy.../exec'
-const APP_NAME = 'DropDesk';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxu2eUZgGZxO5QpeUhP7jNtw1-bh8pGe9ZasdwVyDCZb94G0ziebUKAK3o_gmW1uyAovg/exec';
 
-/* ===================================================================== */
-const STATUSES = [
-  {k:'baru',     t:'Baru'},
-  {k:'dibayar',  t:'Dibayar'},
-  {k:'diproses', t:'Diteruskan ke supplier'},
-  {k:'dikirim',  t:'Dikirim'},
-  {k:'selesai',  t:'Selesai'},
-  {k:'batal',    t:'Batal'},
-  {k:'retur',    t:'Retur'},
-];
-const NEXT_STATUS = {baru:'dibayar', dibayar:'diproses', diproses:'dikirim', dikirim:'selesai'};
-const CHANNELS = ['WhatsApp','Instagram','TikTok Shop','Shopee','Tokopedia','Facebook','Website','Lainnya'];
-const COURIERS = ['JNE','J&T','SiCepat','AnterAja','Ninja Xpress','ID Express','POS Indonesia','SPX','Lion Parcel','Gosend/Grab','Lainnya'];
-const PLATFORMS = ['WhatsApp','Shopee','Tokopedia','TikTok Shop','Website','Lainnya'];
-
-let apiUrl = null, pw = null, user = null;
-const S = { settings:null, suppliers:[], products:[], customers:[], orders:[] };
-let currentPage = 'dashboard';
-const ui = { orderStatus:'semua', orderQ:'', orderMonth:'', productQ:'', productSup:'', custQ:'', supQ:'',
-             repFrom:'', repTo:'', dashPeriod:'month' };
+const COURIERS = ['JNE','J&T','SiCepat','AnterAja','Ninja Xpress','ID Express','POS Indonesia','SPX','Lion Parcel','Bebas (pilihan admin)'];
+const ORDER_STEPS = [['baru','Pesanan dibuat'],['dibayar','Dibayar'],['diproses','Diproses'],['dikirim','Dikirim'],['selesai','Selesai']];
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp = n => 'Rp' + Math.round(Number(n)||0).toLocaleString('id-ID');
-const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n) ? 0 : n; };
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
-const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '';
-const statusLabel = k => (STATUSES.find(s=>s.k===k)||{t:k}).t;
-const pill = k => `<span class="pill st-${esc(k)}">${esc(statusLabel(k))}</span>`;
-const supName = id => (S.suppliers.find(s=>s.id===id)||{}).name || '';
-const opts = (arr, sel) => arr.map(v => `<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '';
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+async function copyText(txt, msg){
+  try { await navigator.clipboard.writeText(String(txt)); }
+  catch { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(msg || 'Disalin ✓');
+}
 function waLink(phone, text){
   let p = String(phone||'').replace(/\D/g,'');
-  if (p.startsWith('0')) p = '62' + p.slice(1);
-  else if (p.startsWith('8')) p = '62' + p;
-  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+  if (p.startsWith('0')) p = '62' + p.slice(1); else if (p.startsWith('8')) p = '62' + p;
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text||'');
 }
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
-function busy(on){ $('#loader').classList.toggle('hidden', !on); }
-async function copyText(txt){
-  try { await navigator.clipboard.writeText(txt); toast('Disalin ✓'); }
-  catch { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Disalin ✓'); }
-}
-function show(view){ ['setupView','authView','appView'].forEach(v => $('#'+v).classList.toggle('hidden', v!==view)); }
-function fail(e){ console.error(e); toast('Gagal: ' + (e?.message || e)); }
-
-/* order math */
-function itemsOf(o){ return o.order_items || []; }
-function orderSell(o){ return itemsOf(o).reduce((a,i)=>a + i.qty*Number(i.sell_price), 0); }
-function orderCost(o){ return itemsOf(o).reduce((a,i)=>a + i.qty*Number(i.cost_price), 0); }
-function orderProfit(o){ return orderSell(o) - orderCost(o) - Number(o.extra_cost||0); }
-function orderTotal(o){ return orderSell(o) + Number(o.shipping_fee||0); }
-const counts = o => !['batal','retur'].includes(o.status);
-
-/* ---------------- boot ---------------- */
-document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
-document.title = APP_NAME + ' — Sistem Dropshipper';
-
-function getApiUrl(){
-  if (API_URL) return API_URL;
-  try { return localStorage.getItem('ds_api'); } catch { return null; }
-}
-function getSavedPw(){
-  try { return localStorage.getItem('ds_pw') || sessionStorage.getItem('ds_pw'); } catch { return null; }
-}
-function savePw(p, remember){
-  try {
-    localStorage.removeItem('ds_pw'); sessionStorage.removeItem('ds_pw');
-    if (p) (remember ? localStorage : sessionStorage).setItem('ds_pw', p);
-  } catch {}
-}
-
-/* Panggil Apps Script. text/plain supaya tidak ada preflight CORS. */
-async function api(action, payload = {}, password = pw){
+const store_ls = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+async function api(action, payload = {}){
+  if (!API_URL) throw new Error('Toko belum dikonfigurasi (API_URL kosong).');
   let res;
   try {
-    res = await fetch(apiUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ action, password, ...payload }) });
-  } catch(e){ throw new Error('Tidak bisa terhubung ke Google Apps Script. Cek internet / URL Web App.'); }
-  let j;
-  try { j = await res.json(); }
-  catch { throw new Error('Respons Apps Script tidak valid. Pastikan akses Web App = "Siapa saja".'); }
-  if (!j.ok) {
-    if (/Password salah/i.test(j.error) && action !== 'login') { savePw(null); pw = null; show('authView'); }
-    throw new Error(j.error);
-  }
+    res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action, ...payload }) });
+  } catch { throw new Error('Gagal terhubung. Periksa koneksi internet Anda.'); }
+  let j; try { j = await res.json(); } catch { throw new Error('Server toko sedang bermasalah. Coba lagi sebentar.'); }
+  if (!j.ok) throw new Error(j.error);
   return j.data;
 }
+const imgTag = (src, name) => `<div class="ph">${esc((name||'?').trim()[0]||'?')}</div>` +
+  (src ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" style="position:relative" onerror="this.remove()">` : '');
 
-async function boot(){
-  apiUrl = getApiUrl();
-  if (!apiUrl) { show('setupView'); return; }
-  pw = getSavedPw();
-  if (pw) {
-    try { await enterApp(); return; } catch(e){ pw = null; savePw(null); $('#authErr').textContent = e.message; }
-  }
-  show('authView');
-}
-$('#cfgSave').onclick = async () => {
-  const url = $('#cfgUrl').value.trim();
-  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) { $('#cfgErr').textContent = 'URL harus berupa URL Web App dari script.google.com (berakhiran /exec).'; return; }
-  try { localStorage.setItem('ds_api', url); } catch {}
-  $('#cfgErr').textContent = ''; boot();
-};
-$('#resetCfg').onclick = () => { try{localStorage.removeItem('ds_api')}catch{}; if (API_URL) toast('Koneksi diatur di dalam file (API_URL)'); else { $('#cfgUrl').value = apiUrl||''; show('setupView'); } };
+/* ---------------- state ---------------- */
+let STORE = null, PRODUCTS = [];
+let cart = store_ls.get('dd_cart', []);        // [{id, qty}]
+const ui = { q:'', cat:'' };
 
-/* ---------------- auth ---------------- */
-$('#authForm').onsubmit = async ev => {
-  ev.preventDefault();
-  const password = $('#authPass').value;
-  $('#authErr').textContent = ''; $('#authBtn').disabled = true; $('#authBtn').textContent = 'Memeriksa…';
-  try {
-    await api('login', {}, password);
-    pw = password; savePw(password, $('#authRemember').checked);
-    $('#authPass').value = '';
-    await enterApp();
-  } catch(e){ $('#authErr').textContent = e.message; }
-  $('#authBtn').disabled = false; $('#authBtn').textContent = 'Masuk';
-};
-$('#logoutBtn').onclick = () => { savePw(null); pw = null; user = null; show('authView'); };
-
-async function enterApp(){
-  await loadAll(true);
-  user = { name: S.settings?.store_name || 'Toko' };
-  $('#userEmail').textContent = user.name;
-  show('appView');
-  go(currentPage);
+function setTheme(st){
+  if (st.accent) document.documentElement.style.setProperty('--accent', st.accent);
+  document.title = st.name + (st.tagline ? ' — ' + st.tagline : '');
+  $('#storeName').textContent = st.name;
+  $('#logoMark').textContent = (st.name||'T').trim()[0].toUpperCase();
+  $('#foot').innerHTML = `© ${new Date().getFullYear()} ${esc(st.name)}${st.phone?` · <a href="${waLink(st.phone,'Halo '+st.name+', ')}" target="_blank" rel="noopener">WhatsApp ${esc(st.phone)}</a>`:''}`;
+  if (st.phone){ const f=$('#waFab'); f.href = waLink(st.phone, 'Halo ' + st.name + ', saya mau tanya produk.'); f.classList.remove('hidden'); }
 }
 
-/* ---------------- data ---------------- */
-async function loadAll(throwErr){
-  busy(true);
-  try {
-    const d = await api('getAll');
-    S.settings = d.settings; S.suppliers = d.suppliers; S.products = d.products; S.customers = d.customers; S.orders = d.orders;
-  } catch(e){ busy(false); if (throwErr) throw e; fail(e); return; }
-  busy(false);
+/* ---------------- routing ---------------- */
+function route(){
+  const qs = new URLSearchParams(location.search);
+  closeLayer();
+  if (qs.get('inv')) return renderInvoice(qs.get('inv'));
+  renderShop();
 }
-
-/* ---------------- router ---------------- */
-document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => go(b.dataset.page));
-function go(p){
-  currentPage = p;
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page===p));
-  ({dashboard:renderDashboard, orders:renderOrders, products:renderProducts, suppliers:renderSuppliers,
-    customers:renderCustomers, reports:renderReports, settings:renderSettings}[p])();
-  window.scrollTo(0,0);
-}
-const rerender = () => go(currentPage);
+function goto(url){ history.pushState({}, '', url); route(); window.scrollTo(0,0); }
+window.addEventListener('popstate', route);
+$('#homeLink').onclick = e => { e.preventDefault(); goto(location.pathname); };
 
 /* =====================================================================
-   DASHBOARD
+   KATALOG
    ===================================================================== */
-function periodRange(p){
-  const t = today(), d = new Date(t+'T00:00:00');
-  if (p==='today') return [t,t];
-  if (p==='7d'){ const a=new Date(d); a.setDate(a.getDate()-6); return [iso(a), t]; }
-  if (p==='month') return [t.slice(0,8)+'01', t];
-  if (p==='lastmonth'){ const a=new Date(d.getFullYear(), d.getMonth()-1, 1), b=new Date(d.getFullYear(), d.getMonth(), 0); return [iso(a), iso(b)]; }
-  return ['0000-01-01','9999-12-31'];
+async function loadStore(){
+  const d = await api('pub_store');
+  STORE = d.store; PRODUCTS = d.products;
+  setTheme(STORE);
+  // buang item keranjang yang sudah tidak dijual
+  cart = cart.filter(c => PRODUCTS.some(p => p.id === c.id && p.stock !== 'habis'));
+  saveCart();
 }
-function iso(d){ const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); }
-
-function renderDashboard(){
-  const [from,to] = periodRange(ui.dashPeriod);
-  const inP = S.orders.filter(o => o.order_date>=from && o.order_date<=to);
-  const valid = inP.filter(counts);
-  const omzet = valid.reduce((a,o)=>a+orderSell(o),0);
-  const profit = valid.reduce((a,o)=>a+orderProfit(o),0);
-  const pending = S.orders.filter(o=>['baru','dibayar','diproses'].includes(o.status));
-  const needResi = S.orders.filter(o=>o.status==='diproses' && !o.tracking_no);
-
-  // top produk
-  const byProd = {};
-  valid.forEach(o => itemsOf(o).forEach(i => {
-    const k = i.product_name; byProd[k] = byProd[k] || {qty:0, profit:0};
-    byProd[k].qty += i.qty; byProd[k].profit += i.qty*(i.sell_price-i.cost_price);
-  }));
-  const top = Object.entries(byProd).sort((a,b)=>b[1].qty-a[1].qty).slice(0,6);
-  const maxQ = Math.max(1, ...top.map(t=>t[1].qty));
-
-  const stCount = k => S.orders.filter(o=>o.status===k).length;
-
-  $('#page').innerHTML = `
-  <div class="head">
-    <div><h1>Halo, ${esc(S.settings?.store_name||'Dropshipper')} 👋</h1><p>Ringkasan bisnis dropship Anda.</p></div>
-    <div class="row">
-      <select id="dashP" style="width:auto">
-        ${[['today','Hari ini'],['7d','7 hari terakhir'],['month','Bulan ini'],['lastmonth','Bulan lalu'],['all','Semua waktu']]
-          .map(([k,t])=>`<option value="${k}" ${ui.dashPeriod===k?'selected':''}>${t}</option>`).join('')}
-      </select>
-      <button class="btn primary" onclick="openOrder()">+ Pesanan baru</button>
-    </div>
-  </div>
-  <div class="grid g4" style="margin-bottom:14px">
-    <div class="card stat"><div class="k">Omzet (harga jual)</div><div class="v">${rp(omzet)}</div><div class="s">${valid.length} pesanan</div></div>
-    <div class="card stat"><div class="k">Keuntungan bersih</div><div class="v ${profit<0?'neg':'pos'}">${rp(profit)}</div><div class="s">setelah modal &amp; biaya</div></div>
-    <div class="card stat"><div class="k">Margin rata-rata</div><div class="v">${omzet? (profit/omzet*100).toFixed(1):'0'}%</div><div class="s">dari omzet</div></div>
-    <div class="card stat"><div class="k">Perlu diproses</div><div class="v">${pending.length}</div><div class="s">${needResi.length} menunggu resi</div></div>
-  </div>
-  <div class="grid g2">
-    <div class="card pad">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Status pesanan</b><button class="btn sm" onclick="go('orders')">Lihat semua</button></div>
-      <div class="bar-list">
-        ${STATUSES.map(s=>`<div class="item"><span>${pill(s.k)}</span><b class="num">${stCount(s.k)}</b></div>`).join('')}
-      </div>
-    </div>
-    <div class="card pad">
-      <b>Produk terlaris</b>
-      <div class="bar-list" style="margin-top:8px">
-        ${top.length ? top.map(([n,v])=>`
-          <div class="item"><span>${esc(n)}</span><span class="num small muted">${v.qty} pcs · ${rp(v.profit)}</span>
-          <div class="bar"><i style="width:${v.qty/maxQ*100}%"></i></div></div>`).join('')
-        : `<div class="empty">Belum ada penjualan di periode ini.</div>`}
-      </div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px">
-    <div class="pad row" style="justify-content:space-between"><b>Antrian kerja</b><span class="muted small">pesanan belum dikirim</span></div>
-    ${ordersTable(pending.slice(0,10))}
-  </div>`;
-  $('#dashP').onchange = e => { ui.dashPeriod = e.target.value; renderDashboard(); };
-}
-
-/* =====================================================================
-   PESANAN
-   ===================================================================== */
-function ordersTable(list){
-  if (!list.length) return `<div class="empty">Tidak ada pesanan.</div>`;
-  return `<div class="tbl-wrap"><table>
-    <thead><tr><th>No / Tanggal</th><th>Pelanggan</th><th class="hide-m">Produk</th><th class="num">Total</th><th class="num hide-m">Untung</th><th>Status</th><th></th></tr></thead>
-    <tbody>${list.map(o=>`
-      <tr>
-        <td><b>${esc(o.order_no)}</b><div class="small muted">${fmtDate(o.order_date)} · ${esc(o.channel||'')}</div></td>
-        <td>${esc(o.customer_name)}<div class="small muted">${esc(o.customer_phone||'')}</div></td>
-        <td class="hide-m small">${itemsOf(o).map(i=>`${esc(i.product_name)} ×${i.qty}`).join('<br>')}</td>
-        <td class="num">${rp(orderTotal(o))}</td>
-        <td class="num hide-m ${orderProfit(o)<0?'neg':''}">${rp(orderProfit(o))}</td>
-        <td>${pill(o.status)}${o.tracking_no?`<div class="small muted">${esc(o.courier||'')} ${esc(o.tracking_no)}</div>`:''}</td>
-        <td class="num">
-          ${NEXT_STATUS[o.status]?`<button class="btn sm" title="Lanjut ke: ${esc(statusLabel(NEXT_STATUS[o.status]))}" onclick="advance('${o.id}')">→ ${esc(statusLabel(NEXT_STATUS[o.status]).split(' ')[0])}</button>`:''}
-          <button class="btn sm" onclick="openOrderActions('${o.id}')">Aksi</button>
-        </td>
-      </tr>`).join('')}</tbody></table></div>`;
-}
-
-function renderOrders(){
-  const q = ui.orderQ.toLowerCase();
-  const months = [...new Set(S.orders.map(o=>o.order_date.slice(0,7)))].sort().reverse();
-  let list = S.orders.filter(o =>
-    (ui.orderStatus==='semua' || o.status===ui.orderStatus) &&
-    (!ui.orderMonth || o.order_date.startsWith(ui.orderMonth)) &&
-    (!q || [o.order_no,o.customer_name,o.customer_phone,o.tracking_no,...itemsOf(o).map(i=>i.product_name)].join(' ').toLowerCase().includes(q)));
-  const base = S.orders.filter(o => !ui.orderMonth || o.order_date.startsWith(ui.orderMonth));
-  $('#page').innerHTML = `
-  <div class="head">
-    <div><h1>Pesanan</h1><p>Catat pesanan, teruskan ke supplier, kirim resi ke pembeli.</p></div>
-    <button class="btn primary" onclick="openOrder()">+ Pesanan baru</button>
-  </div>
-  <div class="status-tabs">
-    <button data-s="semua" class="${ui.orderStatus==='semua'?'on':''}">Semua<span class="c">${base.length}</span></button>
-    ${STATUSES.map(s=>`<button data-s="${s.k}" class="${ui.orderStatus===s.k?'on':''}">${s.t}<span class="c">${base.filter(o=>o.status===s.k).length}</span></button>`).join('')}
-  </div>
-  <div class="toolbar">
-    <input class="search" id="oq" placeholder="Cari no, nama, resi, produk…" value="${esc(ui.orderQ)}">
-    <select id="om"><option value="">Semua bulan</option>${months.map(m=>`<option value="${m}" ${ui.orderMonth===m?'selected':''}>${new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</option>`).join('')}</select>
-    <button class="btn" onclick="exportOrdersCSV()">Export CSV</button>
-  </div>
-  <div class="card">${ordersTable(list)}</div>`;
-  document.querySelectorAll('.status-tabs button').forEach(b => b.onclick = () => { ui.orderStatus=b.dataset.s; renderOrders(); });
-  const oq = $('#oq'); oq.oninput = e => { ui.orderQ = e.target.value; clearTimeout(oq._t); oq._t = setTimeout(()=>{ renderOrders(); const n=$('#oq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 250); };
-  $('#om').onchange = e => { ui.orderMonth = e.target.value; renderOrders(); };
-}
-
-async function advance(id){
-  const o = S.orders.find(x=>x.id===id), nx = NEXT_STATUS[o.status];
-  if (nx==='dikirim' && !o.tracking_no) {
-    const r = prompt('Masukkan nomor resi ('+(o.courier||'kurir')+'):');
-    if (r===null) return;
-    return updateOrder(id, {status:nx, tracking_no:r.trim()||null});
+function renderShop(){
+  const v = $('#view');
+  if (!STORE) {
+    v.innerHTML = `<div class="hero" style="opacity:.35"></div><div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(8)}</div>`;
+    loadStore().then(renderShop).catch(e => v.innerHTML = `<div class="empty">⚠ ${esc(e.message)}<br><br><button class="btn" onclick="location.reload()">Coba lagi</button></div>`);
+    return;
   }
-  updateOrder(id, {status:nx});
-}
-async function updateOrder(id, patch){
-  busy(true);
-  try {
-    const data = await api('save', { table:'orders', row:{ id, ...patch } });
-    S.orders = S.orders.map(o=>o.id===id ? { ...data, order_items:o.order_items } : o);
-    toast('Pesanan diperbarui'); rerender();
-  } catch(e){ fail(e); }
-  busy(false);
-}
-
-function nextOrderNo(date){
-  const d = (date||today()).replace(/-/g,'').slice(2);
-  const pref = 'DS' + d + '-';
-  const n = S.orders.filter(o=>o.order_no.startsWith(pref)).map(o=>parseInt(o.order_no.slice(pref.length))||0);
-  return pref + String((n.length?Math.max(...n):0)+1).padStart(3,'0');
-}
-
-/* ---------- modal helpers ---------- */
-function modal(html, wide){
-  $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal ${wide?'wide':''}">${html}</div></div>`;
-  const bg = $('#modalRoot .modal-bg');
-  bg.addEventListener('mousedown', e => { if (e.target===bg) closeModal(); });
-  bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
-  return bg;
-}
-function closeModal(){ $('#modalRoot').innerHTML=''; }
-document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
-
-/* ---------- form pesanan ---------- */
-let draft = null;
-function openOrder(id){
-  const o = id ? S.orders.find(x=>x.id===id) : null;
-  draft = o ? JSON.parse(JSON.stringify(o)) : {
-    order_no:nextOrderNo(), order_date:today(), customer_id:null, customer_name:'', customer_phone:'', shipping_address:'',
-    channel:'WhatsApp', courier:'JNE', shipping_fee:0, extra_cost:0, status:'baru', tracking_no:'', notes:'', order_items:[]
-  };
-  if (!draft.order_items.length) draft.order_items.push(blankItem());
-  const activeProducts = S.products.filter(p=>p.active || (o && itemsOf(o).some(i=>i.product_id===p.id)));
-  modal(`
-    <div class="mh"><h3>${o?'Edit pesanan '+esc(o.order_no):'Pesanan baru'}</h3><button class="x" data-close>×</button></div>
-    <div class="mb">
-      <div class="grid g3">
-        <div><label>No. pesanan</label><input id="f_no" value="${esc(draft.order_no)}"></div>
-        <div><label>Tanggal</label><input type="date" id="f_date" value="${esc(draft.order_date)}"></div>
-        <div><label>Status</label><select id="f_status">${STATUSES.map(s=>`<option value="${s.k}" ${draft.status===s.k?'selected':''}>${s.t}</option>`).join('')}</select></div>
-      </div>
-      <h4 style="margin:18px 0 8px">Pembeli</h4>
-      <div class="grid g3">
-        <div><label>Pelanggan lama</label><select id="f_cust"><option value="">— pelanggan baru —</option>${S.customers.map(c=>`<option value="${c.id}" ${draft.customer_id===c.id?'selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('')}</select></div>
-        <div><label>Nama penerima *</label><input id="f_cname" value="${esc(draft.customer_name)}"></div>
-        <div><label>No. HP / WA</label><input id="f_cphone" value="${esc(draft.customer_phone||'')}" inputmode="tel"></div>
-        <div class="span2"><label>Alamat lengkap pengiriman</label><textarea id="f_addr" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos">${esc(draft.shipping_address||'')}</textarea></div>
-        <div><label>Kanal penjualan</label><select id="f_channel">${opts(CHANNELS, draft.channel)}</select>
-             <label style="margin-top:10px">Kurir</label><select id="f_courier">${opts(COURIERS, draft.courier)}</select></div>
-      </div>
-      <div id="saveCustWrap" class="small" style="margin-top:8px"><label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="f_savecust" style="width:auto" ${draft.customer_id?'':'checked'}> Simpan sebagai pelanggan</label></div>
-
-      <h4 style="margin:18px 0 8px">Produk</h4>
-      ${activeProducts.length ? '' : `<div class="note" style="margin-bottom:8px">Belum ada produk. Anda tetap bisa mengetik nama &amp; harga manual, atau tambah produk dulu di menu Produk.</div>`}
-      <div class="tbl-wrap"><table class="items-tbl">
-        <thead><tr><th style="min-width:200px">Produk</th><th style="width:70px">Qty</th><th style="width:130px">Modal/pcs</th><th style="width:130px">Jual/pcs</th><th class="num">Subtotal</th><th></th></tr></thead>
-        <tbody id="itemsBody"></tbody>
-      </table></div>
-      <button class="btn sm" id="addItem" style="margin-top:6px">+ Tambah produk</button>
-
-      <div class="grid g2" style="margin-top:16px">
-        <div class="grid">
-          <div class="grid g2">
-            <div><label>Ongkir (dibayar pembeli)</label><input id="f_ship" inputmode="numeric" value="${Number(draft.shipping_fee)||''}"></div>
-            <div><label>Biaya lain (admin, packing, iklan)</label><input id="f_extra" inputmode="numeric" value="${Number(draft.extra_cost)||''}"></div>
-          </div>
-          <div><label>No. resi</label><input id="f_resi" value="${esc(draft.tracking_no||'')}"></div>
-          <div><label>Catatan</label><textarea id="f_notes" style="min-height:50px">${esc(draft.notes||'')}</textarea></div>
-        </div>
-        <div class="summary" id="sumBox"></div>
-      </div>
+  const cats = [...new Set(PRODUCTS.map(p=>p.category).filter(Boolean))].sort();
+  v.innerHTML = `
+    <section class="hero">
+      ${STORE.banner?`<img src="${esc(STORE.banner)}" alt="">`:''}<div class="shade"></div>
+      <div class="txt"><h1>${esc(STORE.name)}</h1>${STORE.tagline?`<p>${esc(STORE.tagline)}</p>`:''}</div>
+    </section>
+    ${STORE.open?'':`<div class="closed">Toko sedang tutup sementara — Anda tetap bisa melihat produk, tapi belum bisa checkout.</div>`}
+    <div class="tools">
+      <div class="search"><input id="q" placeholder="Cari produk…" value="${esc(ui.q)}" autocomplete="off"></div>
     </div>
-    <div class="mf">
-      ${o?`<button class="btn danger" id="delOrder" style="margin-right:auto">Hapus</button>`:''}
-      <button class="btn" data-close>Batal</button>
-      <button class="btn primary" id="saveOrder">Simpan pesanan</button>
-    </div>`, true);
-
-  const prodOpts = sel => `<option value="">— ketik manual —</option>` + activeProducts.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}${p.stock_status==='habis'?' (habis)':''}</option>`).join('');
-  function drawItems(){
-    $('#itemsBody').innerHTML = draft.order_items.map((it,ix)=>`
-      <tr data-ix="${ix}">
-        <td><select class="i_prod">${prodOpts(it.product_id)}</select>
-            <input class="i_name" placeholder="Nama produk" value="${esc(it.product_name)}" style="margin-top:4px;${it.product_id?'display:none':''}"></td>
-        <td><input class="i_qty" inputmode="numeric" value="${it.qty}"></td>
-        <td><input class="i_cost" inputmode="numeric" value="${Number(it.cost_price)||''}"></td>
-        <td><input class="i_sell" inputmode="numeric" value="${Number(it.sell_price)||''}"></td>
-        <td class="num i_sub">${rp(it.qty*it.sell_price)}</td>
-        <td><button class="btn sm ghost i_del" title="Hapus">✕</button></td>
-      </tr>`).join('');
-    $('#itemsBody').querySelectorAll('tr').forEach(tr=>{
-      const it = draft.order_items[+tr.dataset.ix];
-      tr.querySelector('.i_prod').onchange = e => {
-        const p = S.products.find(x=>x.id===e.target.value);
-        if (p){ Object.assign(it,{product_id:p.id, supplier_id:p.supplier_id, product_name:p.name, cost_price:Number(p.cost_price), sell_price:Number(p.sell_price)}); }
-        else { Object.assign(it,{product_id:null, supplier_id:null}); }
-        drawItems();
-      };
-      tr.querySelector('.i_name').oninput = e => it.product_name = e.target.value;
-      const upd = () => { it.qty = Math.max(1, parseInt(tr.querySelector('.i_qty').value)||1); it.cost_price = num(tr.querySelector('.i_cost').value); it.sell_price = num(tr.querySelector('.i_sell').value);
-        tr.querySelector('.i_sub').textContent = rp(it.qty*it.sell_price); drawSum(); };
-      tr.querySelectorAll('.i_qty,.i_cost,.i_sell').forEach(i=>i.oninput=upd);
-      tr.querySelector('.i_del').onclick = () => { draft.order_items.splice(+tr.dataset.ix,1); if(!draft.order_items.length) draft.order_items.push(blankItem()); drawItems(); };
-    });
-    drawSum();
-  }
-  function drawSum(){
-    draft.shipping_fee = num($('#f_ship').value); draft.extra_cost = num($('#f_extra').value);
-    const sell = orderSell(draft), cost = orderCost(draft), pr = orderProfit(draft);
-    $('#sumBox').innerHTML = `
-      <div class="ln"><span>Total harga jual</span><b>${rp(sell)}</b></div>
-      <div class="ln"><span>Ongkir</span><span>${rp(draft.shipping_fee)}</span></div>
-      <div class="ln tot"><span>Tagihan ke pembeli</span><span>${rp(sell+draft.shipping_fee)}</span></div>
-      <div class="ln muted" style="margin-top:10px"><span>Bayar ke supplier (modal + ongkir)</span><span>${rp(cost+draft.shipping_fee)}</span></div>
-      <div class="ln muted"><span>Biaya lain</span><span>−${rp(draft.extra_cost)}</span></div>
-      <div class="ln tot"><span>Keuntungan</span><span class="${pr<0?'neg':'pos'}">${rp(pr)}</span></div>`;
-  }
-  $('#f_ship').oninput = drawSum; $('#f_extra').oninput = drawSum;
-  $('#addItem').onclick = () => { draft.order_items.push(blankItem()); drawItems(); };
-  $('#f_cust').onchange = e => {
-    const c = S.customers.find(x=>x.id===e.target.value);
-    $('#saveCustWrap').style.display = c ? 'none' : '';
-    if (c){ $('#f_cname').value=c.name; $('#f_cphone').value=c.phone||''; $('#f_addr').value=[c.address,c.city].filter(Boolean).join(', '); }
-  };
-  if (draft.customer_id) $('#saveCustWrap').style.display='none';
-  $('#f_date').onchange = e => { if (!o) $('#f_no').value = nextOrderNo(e.target.value); };
-  $('#saveOrder').onclick = saveOrder;
-  if (o) $('#delOrder').onclick = () => deleteOrder(o.id);
-  drawItems();
+    ${cats.length?`<div class="chips"><button class="chip ${ui.cat?'':'on'}" data-c="">Semua</button>${cats.map(c=>`<button class="chip ${ui.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    <div class="grid" id="pgrid" style="margin-top:12px"></div>`;
+  drawGrid();
+  const q = $('#q'); q.oninput = () => { ui.q = q.value; drawGrid(); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { ui.cat = c.dataset.c; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===c)); drawGrid(); });
 }
-function blankItem(){ return {product_id:null, supplier_id:null, product_name:'', qty:1, cost_price:0, sell_price:0}; }
-
-async function saveOrder(){
-  const isEdit = !!draft.id;
-  const rec = {
-    order_no: $('#f_no').value.trim(), order_date: $('#f_date').value || today(), status: $('#f_status').value,
-    customer_id: $('#f_cust').value || null, customer_name: $('#f_cname').value.trim(), customer_phone: $('#f_cphone').value.trim(),
-    shipping_address: $('#f_addr').value.trim(), channel: $('#f_channel').value, courier: $('#f_courier').value,
-    shipping_fee: num($('#f_ship').value), extra_cost: num($('#f_extra').value),
-    tracking_no: $('#f_resi').value.trim() || null, notes: $('#f_notes').value.trim() || null,
-  };
-  const items = draft.order_items.filter(i => i.product_name.trim());
-  if (!rec.order_no) return toast('No. pesanan wajib diisi');
-  if (!rec.customer_name) return toast('Nama penerima wajib diisi');
-  if (!items.length) return toast('Tambahkan minimal 1 produk');
-  if (S.orders.some(o=>o.order_no===rec.order_no && o.id!==draft.id)) return toast('No. pesanan sudah dipakai');
-
-  $('#saveOrder').disabled = true; busy(true);
-  try {
-    // simpan pelanggan baru
-    if (!rec.customer_id && $('#f_savecust').checked) {
-      const c = await api('save', { table:'customers', row:{ name:rec.customer_name, phone:rec.customer_phone||null, address:rec.shipping_address||null } });
-      S.customers.push(c); S.customers.sort((a,b)=>a.name.localeCompare(b.name)); rec.customer_id = c.id;
-    }
-    const rows = items.map(i => ({ product_id:i.product_id||null, supplier_id:i.supplier_id||null,
-      product_name:i.product_name.trim(), qty:i.qty, cost_price:i.cost_price, sell_price:i.sell_price }));
-    const full = await api('saveOrder', { order:{ ...(isEdit ? {id:draft.id} : {}), ...rec }, items:rows });
-    const orderId = full.id;
-    S.orders = isEdit ? S.orders.map(o=>o.id===orderId?full:o) : [full, ...S.orders];
-    S.orders.sort((a,b)=> b.order_date.localeCompare(a.order_date) || b.created_at.localeCompare(a.created_at));
-    closeModal(); toast(isEdit?'Pesanan diperbarui':'Pesanan disimpan'); rerender();
-    if (!isEdit) openOrderActions(orderId);
-  } catch(e){ fail(e); }
-  busy(false); const b=$('#saveOrder'); if (b) b.disabled = false;
-}
-async function deleteOrder(id){
-  if (!confirm('Hapus pesanan ini? Tindakan tidak bisa dibatalkan.')) return;
-  busy(true);
-  try { await api('delete', { table:'orders', id }); } catch(e){ busy(false); return fail(e); }
-  busy(false);
-  S.orders = S.orders.filter(o=>o.id!==id); closeModal(); toast('Pesanan dihapus'); rerender();
+function drawGrid(){
+  const q = ui.q.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => (!ui.cat || p.category===ui.cat) && (!q || [p.name,p.category,p.description].join(' ').toLowerCase().includes(q)));
+  $('#pgrid').innerHTML = list.length ? list.map(p => `
+    <button class="pcard" data-id="${esc(p.id)}">
+      <div class="pimg">${imgTag(p.image, p.name)}${p.stock==='habis'?'<span class="soldout">Stok habis</span>':''}</div>
+      <div class="pbody">${p.category?`<div class="pcat">${esc(p.category)}</div>`:''}<div class="pname">${esc(p.name)}</div><div class="price">${rp(p.price)}</div></div>
+    </button>`).join('')
+    : `<div class="empty" style="grid-column:1/-1">${PRODUCTS.length ? 'Produk tidak ditemukan.' : 'Belum ada produk.'}</div>`;
+  document.querySelectorAll('.pcard').forEach(c => c.onclick = () => openProduct(c.dataset.id));
 }
 
-/* ---------- aksi pesanan & template pesan ---------- */
-function supplierGroups(o){
-  const g = {};
-  itemsOf(o).forEach(i => {
-    const sid = i.supplier_id || (S.products.find(p=>p.id===i.product_id)||{}).supplier_id || 'none';
-    (g[sid] = g[sid] || []).push(i);
-  });
-  return g;
-}
-function msgSupplier(o, sid, items){
-  const st = S.settings||{}, sup = S.suppliers.find(s=>s.id===sid);
-  return [
-    `Halo ${sup?sup.name:'Kak'}, saya mau order dropship:`, '',
-    ...items.map(i=>`• ${i.product_name} × ${i.qty}`), '',
-    `Kirim ke:`, `${o.customer_name}${o.customer_phone?' ('+o.customer_phone+')':''}`, o.shipping_address||'-', '',
-    `Kurir: ${o.courier||'-'}`,
-    `Nama pengirim: ${st.store_name||''}${st.store_phone?' ('+st.store_phone+')':''}`,
-    `Ref: ${o.order_no}`, '',
-    `Mohon info total + ongkir ya. Terima kasih 🙏`
-  ].join('\n');
-}
-function msgInvoice(o){
-  const st = S.settings||{};
-  return [
-    `*${st.store_name||'Invoice'}*`, `Pesanan ${o.order_no} · ${fmtDate(o.order_date)}`, '',
-    ...itemsOf(o).map(i=>`• ${i.product_name} × ${i.qty} = ${rp(i.qty*i.sell_price)}`),
-    `Ongkir (${o.courier||'-'}): ${rp(o.shipping_fee)}`,
-    `*Total: ${rp(orderTotal(o))}*`, '',
-    `Dikirim ke: ${o.customer_name}, ${o.shipping_address||'-'}`,
-    ...(st.payment_info ? ['', 'Pembayaran:', st.payment_info] : []), '',
-    `Terima kasih sudah berbelanja 🙏`
-  ].join('\n');
-}
-function msgResi(o){
-  const st = S.settings||{};
-  return [
-    `Halo ${o.customer_name}, pesanan ${o.order_no} sudah dikirim 🚚`, '',
-    `Kurir: ${o.courier||'-'}`, `No. resi: ${o.tracking_no||'(belum ada)'}`, '',
-    `Terima kasih sudah belanja di ${st.store_name||'toko kami'}!`
-  ].join('\n');
-}
-function openOrderActions(id){
-  const o = S.orders.find(x=>x.id===id); if (!o) return;
-  const groups = supplierGroups(o);
-  const supBlocks = Object.entries(groups).map(([sid, items]) => {
-    const sup = S.suppliers.find(s=>s.id===sid), m = msgSupplier(o, sid, items);
-    return { title: sup ? sup.name : 'Supplier belum ditentukan', phone: sup?.phone, msg:m };
-  });
-  const tabs = [
-    ...supBlocks.map((b,i)=>({k:'sup'+i, t:'Ke supplier'+(supBlocks.length>1?' '+(i+1):''), sub:b.title, phone:b.phone, msg:b.msg})),
-    {k:'inv', t:'Tagihan pembeli', sub:o.customer_name, phone:o.customer_phone, msg:msgInvoice(o)},
-    {k:'resi', t:'Info resi', sub:o.customer_name, phone:o.customer_phone, msg:msgResi(o)},
-  ];
-  modal(`
-    <div class="mh"><h3>${esc(o.order_no)} · ${esc(o.customer_name)}</h3><button class="x" data-close>×</button></div>
-    <div class="mb">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <div>${pill(o.status)} <span class="muted small">Total ${rp(orderTotal(o))} · Untung <b class="${orderProfit(o)<0?'neg':'pos'}">${rp(orderProfit(o))}</b></span></div>
-        <div class="row">
-          <select id="qStatus" style="width:auto">${STATUSES.map(s=>`<option value="${s.k}" ${o.status===s.k?'selected':''}>${s.t}</option>`).join('')}</select>
-          <input id="qResi" placeholder="No. resi" value="${esc(o.tracking_no||'')}" style="width:150px">
-          <button class="btn sm primary" id="qSave">Update</button>
-        </div>
-      </div>
-      <div class="status-tabs" id="msgTabs">${tabs.map((t,i)=>`<button data-i="${i}" class="${i===0?'on':''}">${esc(t.t)}</button>`).join('')}</div>
-      <div class="small muted" id="msgSub" style="margin-bottom:6px"></div>
-      <div class="msg-box" id="msgBox"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" id="msgCopy">Salin pesan</button>
-        <a class="btn primary" id="msgWa" target="_blank" rel="noopener" style="text-decoration:none">Kirim via WhatsApp</a>
-      </div>
-    </div>
-    <div class="mf"><button class="btn" id="editO" style="margin-right:auto">Edit pesanan</button><button class="btn" data-close>Tutup</button></div>`);
-  let cur = 0;
-  const draw = () => {
-    const t = tabs[cur];
-    $('#msgSub').textContent = t.sub + (t.phone ? ' · ' + t.phone : ' · (no. WA belum ada)');
-    $('#msgBox').textContent = t.msg;
-    const wa = $('#msgWa'); wa.href = t.phone ? waLink(t.phone, t.msg) : 'https://wa.me/?text=' + encodeURIComponent(t.msg);
-    document.querySelectorAll('#msgTabs button').forEach((b,i)=>b.classList.toggle('on', i===cur));
-  };
-  document.querySelectorAll('#msgTabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
-  $('#msgCopy').onclick = () => copyText(tabs[cur].msg);
-  $('#editO').onclick = () => openOrder(id);
-  $('#qSave').onclick = async () => { await updateOrder(id, {status:$('#qStatus').value, tracking_no:$('#qResi').value.trim()||null}); openOrderActions(id); };
-  draw();
-}
-
-/* =====================================================================
-   PRODUK
-   ===================================================================== */
-function renderProducts(){
-  const q = ui.productQ.toLowerCase();
-  const list = S.products.filter(p =>
-    (!ui.productSup || p.supplier_id===ui.productSup) &&
-    (!q || [p.name,p.sku,p.category].join(' ').toLowerCase().includes(q)));
-  $('#page').innerHTML = `
-  <div class="head">
-    <div><h1>Produk</h1><p>${S.products.length} produk · harga modal, harga jual &amp; margin.</p></div>
-    <button class="btn primary" onclick="openProduct()">+ Produk</button>
-  </div>
-  <div class="toolbar">
-    <input class="search" id="pq" placeholder="Cari nama, SKU, kategori…" value="${esc(ui.productQ)}">
-    <select id="ps"><option value="">Semua supplier</option>${S.suppliers.map(s=>`<option value="${s.id}" ${ui.productSup===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
-  </div>
-  <div class="card">${!list.length?`<div class="empty">Belum ada produk. Tambahkan supplier dulu, lalu produk yang ingin Anda jual.</div>`:`
-    <div class="tbl-wrap"><table>
-    <thead><tr><th>Produk</th><th class="hide-m">Supplier</th><th class="num">Modal</th><th class="num">Jual</th><th class="num">Margin</th><th>Stok</th><th></th></tr></thead>
-    <tbody>${list.map(p=>{ const m = p.sell_price - p.cost_price, pct = p.sell_price ? m/p.sell_price*100 : 0; return `
-      <tr style="${p.active?'':'opacity:.5'}">
-        <td><div class="row" style="flex-wrap:nowrap">${p.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" onerror="this.remove()">`:''}
-          <div><b>${esc(p.name)}</b><div class="small muted">${esc([p.sku,p.category].filter(Boolean).join(' · '))}${p.active?'':' · nonaktif'}</div></div></div></td>
-        <td class="hide-m">${esc(supName(p.supplier_id))||'<span class="muted">—</span>'}</td>
-        <td class="num">${rp(p.cost_price)}</td><td class="num">${rp(p.sell_price)}</td>
-        <td class="num ${m<0?'neg':''}">${rp(m)}<div class="small muted">${pct.toFixed(0)}%</div></td>
-        <td><span class="pill stk-${p.stock_status}">${esc(p.stock_status)}</span></td>
-        <td class="num">${p.supplier_link?`<a class="btn sm" href="${esc(p.supplier_link)}" target="_blank" rel="noopener">Link</a> `:''}<button class="btn sm" onclick="openProduct('${p.id}')">Edit</button></td>
-      </tr>`;}).join('')}</tbody></table></div>`}
-  </div>`;
-  const pq = $('#pq'); pq.oninput = e => { ui.productQ = e.target.value; clearTimeout(pq._t); pq._t=setTimeout(()=>{renderProducts(); const n=$('#pq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
-  $('#ps').onchange = e => { ui.productSup = e.target.value; renderProducts(); };
-}
+/* ---------------- detail produk ---------------- */
 function openProduct(id){
-  const p = id ? S.products.find(x=>x.id===id) : {name:'',sku:'',category:'',supplier_id:ui.productSup||'',cost_price:0,sell_price:0,weight_g:0,stock_status:'tersedia',supplier_link:'',image_url:'',notes:'',active:true};
-  const mk = S.settings?.default_markup ?? 30;
-  modal(`
-    <div class="mh"><h3>${id?'Edit produk':'Produk baru'}</h3><button class="x" data-close>×</button></div>
-    <div class="mb grid g2">
-      <div class="span2"><label>Nama produk *</label><input id="p_name" value="${esc(p.name)}"></div>
-      <div><label>Supplier</label><select id="p_sup"><option value="">—</option>${S.suppliers.map(s=>`<option value="${s.id}" ${p.supplier_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
-      <div class="grid g2"><div><label>SKU</label><input id="p_sku" value="${esc(p.sku||'')}"></div><div><label>Kategori</label><input id="p_cat" value="${esc(p.category||'')}" list="catList"></div></div>
-      <datalist id="catList">${[...new Set(S.products.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-      <div><label>Harga modal (dari supplier)</label><input id="p_cost" inputmode="numeric" value="${Number(p.cost_price)||''}"></div>
-      <div><label>Harga jual</label><div class="row" style="flex-wrap:nowrap"><input id="p_sell" inputmode="numeric" value="${Number(p.sell_price)||''}">
-           <button class="btn sm" id="p_mk" title="Hitung dari markup">+${mk}%</button></div></div>
-      <div class="span2 note" id="p_marg"></div>
-      <div><label>Berat (gram)</label><input id="p_w" inputmode="numeric" value="${p.weight_g||''}"></div>
-      <div><label>Status stok di supplier</label><select id="p_stock">${['tersedia','terbatas','habis'].map(s=>`<option ${p.stock_status===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div class="span2"><label>Link produk di supplier</label><input id="p_link" value="${esc(p.supplier_link||'')}" placeholder="https://..."></div>
-      <div class="span2"><label>URL foto</label><input id="p_img" value="${esc(p.image_url||'')}" placeholder="https://... (opsional)"></div>
-      <div class="span2"><label>Catatan / deskripsi</label><textarea id="p_notes">${esc(p.notes||'')}</textarea></div>
-      <div class="span2"><label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="p_active" style="width:auto" ${p.active?'checked':''}> Produk aktif (muncul di form pesanan)</label></div>
+  const p = PRODUCTS.find(x=>x.id===id); if (!p) return;
+  let qty = 1;
+  const habis = p.stock === 'habis';
+  layer(`<div class="modal"><button class="x" data-close>×</button>
+    <div class="pd">
+      <div class="pimg">${imgTag(p.image, p.name)}${habis?'<span class="soldout">Stok habis</span>':''}</div>
+      <div class="info">
+        ${p.category?`<div class="pcat">${esc(p.category)}</div>`:''}
+        <h2>${esc(p.name)}</h2>
+        <div class="price">${rp(p.price)}</div>
+        ${p.stock==='terbatas'?`<div class="note" style="margin-top:0">⚡ Stok terbatas</div>`:''}
+        <div class="desc">${esc(p.description || 'Belum ada deskripsi.')}</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>
+          <button class="btn primary" style="flex:1" id="addC" ${habis?'disabled':''}>${habis?'Stok habis':'+ Keranjang'}</button>
+        </div>
+        ${habis?'':`<button class="btn block" id="buyNow" style="margin-top:10px">Beli sekarang</button>`}
+      </div>
+    </div></div>`, 'center');
+  $('#qm').onclick = () => { qty = Math.max(1, qty-1); $('#qv').textContent = qty; };
+  $('#qp').onclick = () => { qty = Math.min(99, qty+1); $('#qv').textContent = qty; };
+  if (!habis){
+    $('#addC').onclick = () => { addToCart(p.id, qty); closeLayer(); toast('Ditambahkan ke keranjang 🛒'); };
+    $('#buyNow').onclick = () => { addToCart(p.id, qty); openCart('checkout'); };
+  }
+}
+
+/* ---------------- keranjang ---------------- */
+function saveCart(){
+  store_ls.set('dd_cart', cart);
+  const n = cart.reduce((a,c)=>a+c.qty,0), el = $('#cartCount');
+  el.textContent = n; el.classList.toggle('hidden', !n);
+}
+function addToCart(id, qty){
+  const c = cart.find(x=>x.id===id);
+  if (c) c.qty = Math.min(99, c.qty + qty); else cart.push({ id, qty });
+  saveCart();
+}
+const cartLines = () => cart.map(c => ({ ...c, p: PRODUCTS.find(p=>p.id===c.id) })).filter(c => c.p);
+const cartSubtotal = () => cartLines().reduce((a,c)=>a + c.qty*c.p.price, 0);
+const shipFee = () => STORE?.shipping_mode === 'flat' ? Number(STORE.flat_shipping)||0 : 0;
+
+$('#cartBtn').onclick = () => openCart();
+async function openCart(step){
+  if (!STORE) { try { await loadStore(); } catch(e){ return toast(e.message); } }
+  const lines = cartLines();
+  if (step === 'checkout' && lines.length) return openCheckout();
+  layer(`<div class="sheet">
+    <div class="sh"><h3>Keranjang</h3><button class="x" data-close>×</button></div>
+    <div class="sb">${lines.length ? lines.map(c => `
+      <div class="citem">
+        <div class="pimg">${imgTag(c.p.image, c.p.name)}</div>
+        <div><div class="nm">${esc(c.p.name)}</div><div style="font-weight:700;font-size:14px">${rp(c.p.price)}</div><button class="rm" data-rm="${esc(c.id)}">Hapus</button></div>
+        <div class="qty"><button data-d="${esc(c.id)}" data-v="-1">−</button><span>${c.qty}</span><button data-d="${esc(c.id)}" data-v="1">+</button></div>
+      </div>`).join('') : `<div class="empty">Keranjang masih kosong.<br><br><button class="btn" data-close>Lihat produk</button></div>`}
     </div>
-    <div class="mf">${id?`<button class="btn danger" id="p_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="p_save">Simpan</button></div>`);
-  const marg = () => { const c=num($('#p_cost').value), s=num($('#p_sell').value), m=s-c;
-    $('#p_marg').innerHTML = `Keuntungan per pcs: <b class="${m<0?'neg':'pos'}">${rp(m)}</b> · margin ${s? (m/s*100).toFixed(1):0}% · markup ${c?(m/c*100).toFixed(1):0}%`; };
-  $('#p_cost').oninput = marg; $('#p_sell').oninput = marg; marg();
-  $('#p_mk').onclick = () => { const c=num($('#p_cost').value); $('#p_sell').value = Math.ceil(c*(1+mk/100)/500)*500; marg(); };
-  $('#p_save').onclick = async () => {
-    const rec = { name:$('#p_name').value.trim(), supplier_id:$('#p_sup').value||null, sku:$('#p_sku').value.trim()||null, category:$('#p_cat').value.trim()||null,
-      cost_price:num($('#p_cost').value), sell_price:num($('#p_sell').value), weight_g:parseInt($('#p_w').value)||0, stock_status:$('#p_stock').value,
-      supplier_link:$('#p_link').value.trim()||null, image_url:$('#p_img').value.trim()||null, notes:$('#p_notes').value.trim()||null, active:$('#p_active').checked };
-    if (!rec.name) return toast('Nama produk wajib diisi');
-    await saveRow('products', id, rec);
-  };
-  if (id) $('#p_del').onclick = () => delRow('products', id, 'Hapus produk ini? Riwayat pesanan tetap tersimpan.');
+    ${lines.length ? `<div class="sf">
+      <div class="sum"><div class="ln"><span>Subtotal</span><b>${rp(cartSubtotal())}</b></div>
+      <div class="ln" style="color:var(--muted)"><span>Ongkir</span><span>${STORE.shipping_mode==='flat' ? (shipFee()?rp(shipFee()):'Gratis') : 'dihitung admin'}</span></div></div>
+      <button class="btn primary block" id="toCheckout" style="margin-top:12px" ${STORE.open?'':'disabled'}>${STORE.open?'Checkout':'Toko sedang tutup'}</button>
+    </div>` : ''}
+  </div>`);
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    const c = cart.find(x=>x.id===b.dataset.d); c.qty = Math.min(99, Math.max(1, c.qty + Number(b.dataset.v))); saveCart(); openCart();
+  });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { cart = cart.filter(x=>x.id!==b.dataset.rm); saveCart(); openCart(); });
+  if ($('#toCheckout')) $('#toCheckout').onclick = openCheckout;
 }
 
-/* =====================================================================
-   SUPPLIER
-   ===================================================================== */
-function renderSuppliers(){
-  const q = ui.supQ.toLowerCase();
-  const list = S.suppliers.filter(s => !q || [s.name,s.phone,s.platform,s.address].join(' ').toLowerCase().includes(q));
-  const stats = id => {
-    const items = S.orders.filter(counts).flatMap(o=>itemsOf(o)).filter(i=>i.supplier_id===id);
-    return { qty: items.reduce((a,i)=>a+i.qty,0), cost: items.reduce((a,i)=>a+i.qty*i.cost_price,0) };
-  };
-  $('#page').innerHTML = `
-  <div class="head"><div><h1>Supplier</h1><p>Tempat Anda mengambil barang.</p></div><button class="btn primary" onclick="openSupplier()">+ Supplier</button></div>
-  <div class="toolbar"><input class="search" id="sq" placeholder="Cari supplier…" value="${esc(ui.supQ)}"></div>
-  <div class="card">${!list.length?`<div class="empty">Belum ada supplier.</div>`:`
-    <div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="hide-m">Platform</th><th class="num">Produk</th><th class="num">Terjual</th><th class="num hide-m">Total belanja</th><th></th></tr></thead>
-    <tbody>${list.map(s=>{const st=stats(s.id); return `<tr>
-      <td><b>${esc(s.name)}</b><div class="small muted">${esc(s.phone||'')}${s.address?' · '+esc(s.address):''}</div></td>
-      <td class="hide-m">${esc(s.platform||'')}</td>
-      <td class="num">${S.products.filter(p=>p.supplier_id===s.id).length}</td>
-      <td class="num">${st.qty}</td><td class="num hide-m">${rp(st.cost)}</td>
-      <td class="num">${s.phone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(s.phone,'Halo '+s.name+', ')}">WA</a> `:''}${s.link?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(s.link)}">Toko</a> `:''}<button class="btn sm" onclick="openSupplier('${s.id}')">Edit</button></td>
-    </tr>`;}).join('')}</tbody></table></div>`}</div>`;
-  const sq=$('#sq'); sq.oninput = e => { ui.supQ=e.target.value; clearTimeout(sq._t); sq._t=setTimeout(()=>{renderSuppliers(); const n=$('#sq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
-}
-function openSupplier(id){
-  const s = id ? S.suppliers.find(x=>x.id===id) : {name:'',phone:'',platform:'WhatsApp',link:'',address:'',notes:''};
-  modal(`
-    <div class="mh"><h3>${id?'Edit supplier':'Supplier baru'}</h3><button class="x" data-close>×</button></div>
-    <div class="mb grid g2">
-      <div><label>Nama supplier *</label><input id="s_name" value="${esc(s.name)}"></div>
-      <div><label>No. WA</label><input id="s_phone" value="${esc(s.phone||'')}" inputmode="tel"></div>
-      <div><label>Platform</label><select id="s_plat">${opts(PLATFORMS, s.platform)}</select></div>
-      <div><label>Link toko</label><input id="s_link" value="${esc(s.link||'')}" placeholder="https://..."></div>
-      <div class="span2"><label>Alamat / kota gudang</label><input id="s_addr" value="${esc(s.address||'')}"></div>
-      <div class="span2"><label>Catatan (syarat dropship, jam proses, rekening)</label><textarea id="s_notes">${esc(s.notes||'')}</textarea></div>
+/* ---------------- checkout ---------------- */
+function openCheckout(){
+  const saved = store_ls.get('dd_buyer', {});
+  const sub = cartSubtotal(), fee = shipFee(), flat = STORE.shipping_mode === 'flat';
+  layer(`<div class="sheet">
+    <div class="sh"><button class="x" id="backCart" style="font-size:20px">←</button><h3 style="flex:1;margin-left:8px">Data pengiriman</h3><button class="x" data-close>×</button></div>
+    <div class="sb">
+      <form id="coForm" autocomplete="on">
+        <div class="field"><label>Nama penerima *</label><input name="name" required autocomplete="name" value="${esc(saved.name||'')}"></div>
+        <div class="field"><label>No. WhatsApp *</label><input name="phone" required inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" value="${esc(saved.phone||'')}"></div>
+        <div class="field"><label>Alamat lengkap *</label><textarea name="address" required autocomplete="street-address" placeholder="Nama jalan, no. rumah, RT/RW, kelurahan, kecamatan">${esc(saved.address||'')}</textarea></div>
+        <div class="two">
+          <div class="field"><label>Kota / Kabupaten *</label><input name="city" required value="${esc(saved.city||'')}"></div>
+          <div class="field"><label>Kurir</label><select name="courier">${COURIERS.map(c=>`<option ${saved.courier===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label>Catatan (opsional)</label><input name="note" placeholder="mis. warna / ukuran, patokan alamat"></div>
+        ${STORE.shipping_note?`<div class="note">🚚 ${esc(STORE.shipping_note)}</div>`:''}
+        ${flat?'':`<div class="note">Ongkir akan dihitung admin. Setelah pesanan dibuat, link tagihan akan menampilkan QRIS begitu ongkir dikonfirmasi (biasanya via WhatsApp).</div>`}
+      </form>
     </div>
-    <div class="mf">${id?`<button class="btn danger" id="s_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="s_save">Simpan</button></div>`);
-  $('#s_save').onclick = async () => {
-    const rec = { name:$('#s_name').value.trim(), phone:$('#s_phone').value.trim()||null, platform:$('#s_plat').value, link:$('#s_link').value.trim()||null,
-      address:$('#s_addr').value.trim()||null, notes:$('#s_notes').value.trim()||null };
-    if (!rec.name) return toast('Nama supplier wajib diisi');
-    await saveRow('suppliers', id, rec);
-  };
-  if (id) $('#s_del').onclick = () => delRow('suppliers', id, 'Hapus supplier ini? Produknya tetap ada tanpa supplier.');
-}
-
-/* =====================================================================
-   PELANGGAN
-   ===================================================================== */
-function renderCustomers(){
-  const q = ui.custQ.toLowerCase();
-  const list = S.customers.filter(c => !q || [c.name,c.phone,c.city,c.address].join(' ').toLowerCase().includes(q));
-  const st = id => { const os = S.orders.filter(o=>o.customer_id===id && counts(o)); return { n:os.length, total:os.reduce((a,o)=>a+orderTotal(o),0), last:os[0]?.order_date }; };
-  $('#page').innerHTML = `
-  <div class="head"><div><h1>Pelanggan</h1><p>${S.customers.length} pelanggan tersimpan.</p></div><button class="btn primary" onclick="openCustomer()">+ Pelanggan</button></div>
-  <div class="toolbar"><input class="search" id="cq" placeholder="Cari nama, HP, kota…" value="${esc(ui.custQ)}"></div>
-  <div class="card">${!list.length?`<div class="empty">Belum ada pelanggan. Pelanggan otomatis tersimpan saat membuat pesanan.</div>`:`
-    <div class="tbl-wrap"><table><thead><tr><th>Nama</th><th class="hide-m">Alamat</th><th class="num">Order</th><th class="num">Total belanja</th><th></th></tr></thead>
-    <tbody>${list.map(c=>{const s=st(c.id); return `<tr>
-      <td><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone||'')}</div></td>
-      <td class="hide-m small">${esc([c.address,c.city].filter(Boolean).join(', '))}</td>
-      <td class="num">${s.n}${s.last?`<div class="small muted">${fmtDate(s.last)}</div>`:''}</td><td class="num">${rp(s.total)}</td>
-      <td class="num">${c.phone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(c.phone,'Halo '+c.name+', ')}">WA</a> `:''}<button class="btn sm" onclick="openCustomer('${c.id}')">Edit</button></td>
-    </tr>`;}).join('')}</tbody></table></div>`}</div>`;
-  const cq=$('#cq'); cq.oninput = e => { ui.custQ=e.target.value; clearTimeout(cq._t); cq._t=setTimeout(()=>{renderCustomers(); const n=$('#cq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
-}
-function openCustomer(id){
-  const c = id ? S.customers.find(x=>x.id===id) : {name:'',phone:'',address:'',city:'',notes:''};
-  modal(`
-    <div class="mh"><h3>${id?'Edit pelanggan':'Pelanggan baru'}</h3><button class="x" data-close>×</button></div>
-    <div class="mb grid g2">
-      <div><label>Nama *</label><input id="c_name" value="${esc(c.name)}"></div>
-      <div><label>No. HP / WA</label><input id="c_phone" value="${esc(c.phone||'')}" inputmode="tel"></div>
-      <div class="span2"><label>Alamat</label><textarea id="c_addr">${esc(c.address||'')}</textarea></div>
-      <div><label>Kota</label><input id="c_city" value="${esc(c.city||'')}"></div>
-      <div><label>Catatan</label><input id="c_notes" value="${esc(c.notes||'')}"></div>
+    <div class="sf">
+      <div class="sum">
+        ${cartLines().map(c=>`<div class="ln" style="font-size:13.5px;color:var(--muted)"><span>${esc(c.p.name)} × ${c.qty}</span><span>${rp(c.qty*c.p.price)}</span></div>`).join('')}
+        <div class="ln"><span>Ongkir</span><span>${flat ? (fee?rp(fee):'Gratis') : 'dihitung admin'}</span></div>
+        <div class="ln tot"><span>Total</span><span>${rp(sub + fee)}${flat?'':' + ongkir'}</span></div>
+      </div>
+      <div class="err" id="coErr"></div>
+      <button class="btn primary block" id="coBtn">Buat pesanan</button>
     </div>
-    <div class="mf">${id?`<button class="btn danger" id="c_del" style="margin-right:auto">Hapus</button>`:''}<button class="btn" data-close>Batal</button><button class="btn primary" id="c_save">Simpan</button></div>`);
-  $('#c_save').onclick = async () => {
-    const rec = { name:$('#c_name').value.trim(), phone:$('#c_phone').value.trim()||null, address:$('#c_addr').value.trim()||null, city:$('#c_city').value.trim()||null, notes:$('#c_notes').value.trim()||null };
-    if (!rec.name) return toast('Nama wajib diisi');
-    await saveRow('customers', id, rec);
-  };
-  if (id) $('#c_del').onclick = () => delRow('customers', id, 'Hapus pelanggan ini? Riwayat pesanan tetap tersimpan.');
+  </div>`);
+  $('#backCart').onclick = () => openCart();
+  $('#coBtn').onclick = submitCheckout;
 }
-
-/* ---------- simpan/hapus generik ---------- */
-async function saveRow(table, id, rec){
-  busy(true);
-  let data;
-  try { data = await api('save', { table, row: id ? { id, ...rec } : rec }); }
-  catch(e){ busy(false); return fail(e); }
-  busy(false);
-  const key = {products:'products', suppliers:'suppliers', customers:'customers'}[table];
-  S[key] = id ? S[key].map(x=>x.id===id?data:x) : [...S[key], data];
-  S[key].sort((a,b)=>a.name.localeCompare(b.name));
-  closeModal(); toast('Tersimpan'); rerender();
-}
-async function delRow(table, id, msg){
-  if (!confirm(msg)) return;
-  busy(true);
-  try { await api('delete', { table, id }); } catch(e){ busy(false); return fail(e); }
-  busy(false);
-  S[table] = S[table].filter(x=>x.id!==id);
-  if (table==='products') S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.product_id===id) i.product_id=null; }));
-  if (table==='suppliers') { S.products.forEach(p=>{ if(p.supplier_id===id) p.supplier_id=null; }); S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.supplier_id===id) i.supplier_id=null; })); }
-  if (table==='customers') S.orders.forEach(o=>{ if(o.customer_id===id) o.customer_id=null; });
-  closeModal(); toast('Dihapus'); rerender();
+async function submitCheckout(){
+  const f = $('#coForm');
+  if (!f.reportValidity()) return;
+  const d = Object.fromEntries(new FormData(f));
+  if (String(d.phone).replace(/\D/g,'').length < 9) { $('#coErr').textContent = 'No. WhatsApp tidak valid.'; return; }
+  if (String(d.address).trim().length < 10) { $('#coErr').textContent = 'Alamat terlalu singkat, mohon lengkapi.'; return; }
+  store_ls.set('dd_buyer', { name:d.name, phone:d.phone, address:d.address, city:d.city, courier:d.courier });
+  const btn = $('#coBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memproses…'; $('#coErr').textContent = '';
+  try {
+    const r = await api('pub_checkout', {
+      customer:{ name:d.name, phone:d.phone, address:d.address, city:d.city, note:d.note },
+      courier: d.courier, items: cart.map(c => ({ id:c.id, qty:c.qty })),
+    });
+    const mine = store_ls.get('dd_orders', []);
+    mine.unshift({ no:r.order_no, token:r.token, at:new Date().toISOString() });
+    store_ls.set('dd_orders', mine.slice(0, 20));
+    cart = []; saveCart();
+    goto('?inv=' + encodeURIComponent(r.token));
+    toast('Pesanan dibuat 🎉');
+  } catch(e){
+    $('#coErr').textContent = e.message; btn.disabled = false; btn.textContent = 'Buat pesanan';
+    if (/tidak tersedia|habis/i.test(e.message)) loadStore().catch(()=>{});
+  }
 }
 
 /* =====================================================================
-   LAPORAN
+   LINK TAGIHAN (?inv=TOKEN)
    ===================================================================== */
-function renderReports(){
-  if (!ui.repFrom) { const [a,b] = periodRange('month'); ui.repFrom=a; ui.repTo=b; }
-  const inR = S.orders.filter(o => o.order_date>=ui.repFrom && o.order_date<=ui.repTo);
-  const valid = inR.filter(counts);
-  const omzet = valid.reduce((a,o)=>a+orderSell(o),0), modal_ = valid.reduce((a,o)=>a+orderCost(o),0),
-        extra = valid.reduce((a,o)=>a+Number(o.extra_cost||0),0), ship = valid.reduce((a,o)=>a+Number(o.shipping_fee||0),0),
-        profit = omzet - modal_ - extra;
-  const retur = inR.filter(o=>o.status==='retur'), batal = inR.filter(o=>o.status==='batal');
-  const returLoss = retur.reduce((a,o)=>a+Number(o.extra_cost||0),0);
+let invTimer = null;
+async function renderInvoice(token, silent){
+  const v = $('#view');
+  clearTimeout(invTimer);
+  if (!silent) v.innerHTML = `<div class="inv"><div class="card"><div class="in"><div class="skel" style="aspect-ratio:auto;height:220px"></div></div></div></div>`;
+  let d;
+  try { d = await api('pub_invoice', { token }); }
+  catch(e){
+    if (silent) return;
+    v.innerHTML = `<div class="inv"><div class="card"><div class="in" style="text-align:center">
+      <h2 style="margin-top:0">Tagihan tidak ditemukan</h2><p class="muted">${esc(e.message)}</p>
+      <button class="btn primary" onclick="goto(location.pathname)">Ke toko</button></div></div></div>`;
+    return;
+  }
+  STORE = STORE || null; setTheme(d.store);
+  const st = d.store, pay = d.payment_status, ready = d.invoice_ready;
+  const stepIdx = Math.max(0, ORDER_STEPS.findIndex(s=>s[0]===d.status));
+  const link = location.href;
+  const waMsg = `Halo ${st.name}, saya sudah membayar pesanan ${d.order_no} sebesar ${rp(d.total)}.`;
 
-  const group = (keyFn) => { const g={}; valid.forEach(o=>itemsOf(o).forEach(i=>{ const k=keyFn(o,i); g[k]=g[k]||{qty:0,omzet:0,modal:0}; g[k].qty+=i.qty; g[k].omzet+=i.qty*i.sell_price; g[k].modal+=i.qty*i.cost_price; })); return Object.entries(g).sort((a,b)=>(b[1].omzet-b[1].modal)-(a[1].omzet-a[1].modal)); };
-  const byProd = group((o,i)=>i.product_name), bySup = group((o,i)=>supName(i.supplier_id)||'(tanpa supplier)'), byCh = group(o=>o.channel||'Lainnya');
-  // harian
-  const daily = {}; valid.forEach(o=>{ daily[o.order_date]=daily[o.order_date]||{n:0,omzet:0,profit:0}; daily[o.order_date].n++; daily[o.order_date].omzet+=orderSell(o); daily[o.order_date].profit+=orderProfit(o); });
-  const days = Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0]));
-  const maxP = Math.max(1, ...days.map(d=>Math.abs(d[1].profit)));
+  let payBlock = '';
+  if (d.status === 'batal') payBlock = `<div class="banner bad">✕ Pesanan ini dibatalkan. Hubungi admin bila ada pertanyaan.</div>`;
+  else if (pay === 'lunas') payBlock = `<div class="banner ok">✓ Pembayaran sudah diterima. Terima kasih! Pesanan Anda sedang kami proses.</div>`;
+  else if (!ready) payBlock = `
+    <div class="banner info">⏳ Admin sedang menghitung ongkos kirim. Halaman ini akan menampilkan QRIS setelah ongkir dikonfirmasi.</div>
+    ${st.phone?`<a class="btn wa block" style="margin-top:12px" target="_blank" rel="noopener" href="${waLink(st.phone, `Halo ${st.name}, saya sudah order ${d.order_no}. Mohon info ongkirnya ya.`)}">💬 Tanya ongkir via WhatsApp</a>`:''}`;
+  else if (pay === 'menunggu') payBlock = `
+    <div class="banner wait">🔎 Terima kasih! Pembayaran Anda sedang dicek admin. Status akan berubah otomatis di halaman ini.</div>
+    ${st.phone?`<a class="btn wa block" style="margin-top:12px" target="_blank" rel="noopener" href="${waLink(st.phone, waMsg + '\n' + link)}">💬 Kirim bukti bayar via WhatsApp</a>`:''}`;
+  else payBlock = `
+    <div style="text-align:center">
+      <div style="color:var(--muted);font-weight:600;font-size:14px">Total yang harus dibayar</div>
+      <div class="total-big" style="justify-content:center">${rp(d.total)} <button class="btn sm" id="cpTotal">Salin</button></div>
+    </div>
+    ${d.qris_url ? `<div class="qris"><img src="${esc(d.qris_url)}" alt="QRIS ${esc(st.name)}" id="qrisImg"></div>
+      <div style="text-align:center;margin-bottom:6px"><a class="btn sm" href="${esc(d.qris_url)}" target="_blank" rel="noopener" download>⬇ Simpan gambar QRIS</a></div>
+      <ol class="howto">
+        <li>Buka aplikasi m-banking atau e-wallet (GoPay, OVO, DANA, ShopeePay, dll).</li>
+        <li>Pindai QRIS di atas (atau simpan gambarnya lalu unggah dari galeri).</li>
+        <li>Masukkan nominal <b>tepat ${rp(d.total)}</b>, lalu bayar.</li>
+        <li>Tekan tombol <b>"Saya sudah bayar"</b> di bawah.</li>
+      </ol>`
+      : `<div class="note">QRIS belum tersedia. Silakan hubungi admin untuk cara pembayaran.</div>`}
+    ${d.payment_info?`<div class="note" style="white-space:pre-wrap"><b>Pembayaran lain:</b>\n${esc(d.payment_info)}</div>`:''}
+    <div class="field" style="margin-top:14px"><label>Nama pengirim / akun pembayaran (opsional)</label><input id="payNote" placeholder="mis. DANA a.n. Budi"></div>
+    <button class="btn primary block" id="paidBtn">✓ Saya sudah bayar</button>`;
 
-  const tbl = (title, rows) => `<div class="card"><div class="pad"><b>${title}</b></div>${!rows.length?`<div class="empty">Tidak ada data.</div>`:`<div class="tbl-wrap"><table>
-    <thead><tr><th>Nama</th><th class="num">Qty</th><th class="num">Omzet</th><th class="num hide-m">Modal</th><th class="num">Untung kotor</th></tr></thead>
-    <tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.qty}</td><td class="num">${rp(v.omzet)}</td><td class="num hide-m">${rp(v.modal)}</td><td class="num">${rp(v.omzet-v.modal)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
-
-  $('#page').innerHTML = `
-  <div class="head"><div><h1>Laporan</h1><p>Laba rugi dropship per periode.</p></div>
-    <div class="row"><input type="date" id="rf" value="${ui.repFrom}" style="width:auto"> s/d <input type="date" id="rt" value="${ui.repTo}" style="width:auto">
-    <select id="rq" style="width:auto"><option value="">Cepat…</option><option value="today">Hari ini</option><option value="7d">7 hari</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option><option value="all">Semua</option></select>
-    <button class="btn" onclick="exportOrdersCSV(true)">Export CSV</button></div></div>
-  <div class="grid g4" style="margin-bottom:14px">
-    <div class="card stat"><div class="k">Omzet</div><div class="v">${rp(omzet)}</div><div class="s">${valid.length} pesanan valid</div></div>
-    <div class="card stat"><div class="k">Modal barang</div><div class="v">${rp(modal_)}</div><div class="s">+ ongkir diteruskan ${rp(ship)}</div></div>
-    <div class="card stat"><div class="k">Biaya lain</div><div class="v">${rp(extra)}</div><div class="s">admin, packing, iklan</div></div>
-    <div class="card stat"><div class="k">Laba bersih</div><div class="v ${profit<0?'neg':'pos'}">${rp(profit)}</div><div class="s">${batal.length} batal · ${retur.length} retur${returLoss?` (biaya ${rp(returLoss)})`:''}</div></div>
-  </div>
-  <div class="card pad" style="margin-bottom:14px"><b>Laba harian</b>
-    ${!days.length?`<div class="empty">Tidak ada data.</div>`:`<div class="bar-list" style="margin-top:8px">${days.map(([d,v])=>`
-      <div class="item"><span>${fmtDate(d)} <span class="muted small">· ${v.n} order · omzet ${rp(v.omzet)}</span></span><b class="num ${v.profit<0?'neg':''}">${rp(v.profit)}</b>
-      <div class="bar"><i style="width:${Math.abs(v.profit)/maxP*100}%;${v.profit<0?'background:var(--bad)':''}"></i></div></div>`).join('')}</div>`}
-  </div>
-  <div class="grid g2">${tbl('Per produk', byProd)}${tbl('Per supplier', bySup)}</div>
-  <div style="margin-top:12px">${tbl('Per kanal penjualan', byCh)}</div>`;
-  $('#rf').onchange = e => { ui.repFrom = e.target.value; renderReports(); };
-  $('#rt').onchange = e => { ui.repTo = e.target.value; renderReports(); };
-  $('#rq').onchange = e => { if(!e.target.value) return; const [a,b]=periodRange(e.target.value); ui.repFrom=a==='0000-01-01'?(S.orders.at(-1)?.order_date||a):a; ui.repTo=b==='9999-12-31'?today():b; renderReports(); };
-}
-
-function exportOrdersCSV(useReportRange){
-  let list = S.orders;
-  if (useReportRange) list = list.filter(o=>o.order_date>=ui.repFrom && o.order_date<=ui.repTo);
-  const head = ['No','Tanggal','Status','Kanal','Pelanggan','HP','Alamat','Produk','Qty','Modal','Jual','Ongkir','Biaya lain','Total tagihan','Untung','Kurir','Resi'];
-  const rows = list.map(o=>[o.order_no,o.order_date,statusLabel(o.status),o.channel,o.customer_name,o.customer_phone,o.shipping_address,
-    itemsOf(o).map(i=>i.product_name+' x'+i.qty).join('; '), itemsOf(o).reduce((a,i)=>a+i.qty,0), orderCost(o), orderSell(o),
-    o.shipping_fee, o.extra_cost, orderTotal(o), orderProfit(o), o.courier, o.tracking_no]);
-  const csv = [head, ...rows].map(r=>r.map(v=>{ const s=String(v??''); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download = 'pesanan-dropship-' + today() + '.csv'; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-}
-
-/* =====================================================================
-   PENGATURAN
-   ===================================================================== */
-function renderSettings(){
-  const st = S.settings || {};
-  $('#page').innerHTML = `
-  <div class="head"><div><h1>Pengaturan</h1><p>Dipakai di template pesan WhatsApp.</p></div></div>
-  <div class="card pad grid g2" style="max-width:760px">
-    <div><label>Nama toko (nama pengirim)</label><input id="st_name" value="${esc(st.store_name||'')}"></div>
-    <div><label>No. HP toko</label><input id="st_phone" value="${esc(st.store_phone||'')}" inputmode="tel"></div>
-    <div class="span2"><label>Info pembayaran (muncul di tagihan pembeli)</label><textarea id="st_pay" placeholder="BCA 1234567890 a.n. Nama Anda&#10;DANA/OVO 08xx">${esc(st.payment_info||'')}</textarea></div>
-    <div><label>Markup default (%)</label><input id="st_mk" inputmode="numeric" value="${st.default_markup ?? 30}"></div>
-    <div style="align-self:end"><button class="btn primary" id="st_save">Simpan pengaturan</button></div>
-  </div>
-  <div class="card pad grid g3" style="max-width:760px;margin-top:14px">
-    <div class="span2" style="grid-column:1/-1"><b>Ganti password akses</b><div class="small muted">Dipakai semua perangkat yang membuka aplikasi ini. Data tersimpan di Google Sheets Anda.</div></div>
-    <div><label>Password baru</label><input type="password" id="pw_new" autocomplete="new-password"></div>
-    <div><label>Ulangi password baru</label><input type="password" id="pw_new2" autocomplete="new-password"></div>
-    <div style="align-self:end"><button class="btn" id="pw_save">Ganti password</button></div>
-  </div>
-  <div class="card pad" style="max-width:760px;margin-top:14px">
-    <b>Alur kerja dropship</b>
-    <ol class="muted" style="margin:8px 0 0;padding-left:18px">
-      <li>Tambah <b>Supplier</b> dan <b>Produk</b> (harga modal + harga jual).</li>
-      <li>Pembeli order → buat <b>Pesanan</b>, kirim <i>Tagihan pembeli</i> via WhatsApp.</li>
-      <li>Setelah dibayar → status <b>Dibayar</b>, lalu kirim pesan <i>Ke supplier</i> dan ubah ke <b>Diteruskan ke supplier</b>.</li>
-      <li>Supplier kirim resi → isi resi, status <b>Dikirim</b>, kirim <i>Info resi</i> ke pembeli.</li>
-      <li>Barang sampai → <b>Selesai</b>. Pantau laba di <b>Laporan</b>.</li>
-    </ol>
+  v.innerHTML = `<div class="inv">
+    <div style="margin-bottom:10px"><a href="${location.pathname}" id="backShop" style="text-decoration:none;font-weight:600">← Belanja lagi</a></div>
+    <div class="card"><div class="in">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+        <div><div style="color:var(--muted);font-size:13px;font-weight:600">Tagihan</div><div style="font-size:21px;font-weight:800" class="mono">${esc(d.order_no)}</div>
+        <div style="color:var(--muted);font-size:13.5px">${fmtDate(d.order_date)}</div></div>
+        <button class="btn sm" id="cpLink">🔗 Salin link</button>
+      </div>
+      ${d.status!=='batal'?`<div class="steps" style="margin-top:18px">${ORDER_STEPS.map((s,i)=>`<div class="step ${i<=stepIdx?'done':''}"><div class="dot">${i<=stepIdx?'✓':''}</div>${s[1]}</div>`).join('')}</div>`:''}
+    </div></div>
+    <div class="card"><div class="in">${payBlock}</div></div>
+    ${d.tracking_no?`<div class="card"><div class="in"><b>🚚 Pengiriman</b>
+      <div class="kv" style="margin-top:8px"><div>Kurir</div><div>${esc(d.courier||'-')}</div><div>No. resi</div><div><b class="mono">${esc(d.tracking_no)}</b> <button class="btn sm" id="cpResi" style="margin-left:6px">Salin</button></div></div></div></div>`:''}
+    <div class="card"><div class="in">
+      <b>Rincian pesanan</b>
+      <div class="sum" style="margin-top:8px">
+        ${d.items.map(i=>`<div class="ln"><span>${esc(i.name)} × ${i.qty}</span><span>${rp(i.qty*i.price)}</span></div>`).join('')}
+        <div class="ln" style="color:var(--muted)"><span>Ongkir${d.courier?' ('+esc(d.courier)+')':''}</span><span>${ready ? (d.shipping_fee?rp(d.shipping_fee):'Gratis') : 'menunggu admin'}</span></div>
+        <div class="ln tot"><span>Total</span><span>${rp(d.total)}</span></div>
+      </div>
+      <div class="kv" style="margin-top:14px"><div>Penerima</div><div>${esc(d.customer_name)}</div><div>WhatsApp</div><div>${esc(d.customer_phone||'-')}</div><div>Alamat</div><div>${esc(d.shipping_address||'-')}</div>${d.notes?`<div>Catatan</div><div>${esc(d.notes)}</div>`:''}</div>
+    </div></div>
+    <p style="text-align:center;color:var(--muted);font-size:13px">Simpan link halaman ini untuk memantau status pesanan Anda.</p>
   </div>`;
-  $('#st_save').onclick = async () => {
-    const rec = { store_name:$('#st_name').value.trim()||'Toko Saya', store_phone:$('#st_phone').value.trim()||null,
-      payment_info:$('#st_pay').value.trim()||null, default_markup:num($('#st_mk').value) };
-    busy(true);
-    try {
-      S.settings = await api('save', { table:'settings', row:rec });
-      $('#userEmail').textContent = S.settings.store_name;
-      toast('Pengaturan disimpan');
-    } catch(e){ fail(e); }
-    busy(false);
+
+  $('#backShop').onclick = e => { e.preventDefault(); goto(location.pathname); };
+  $('#cpLink').onclick = () => copyText(link, 'Link tagihan disalin');
+  if ($('#cpTotal')) $('#cpTotal').onclick = () => copyText(Math.round(d.total), 'Nominal disalin');
+  if ($('#cpResi')) $('#cpResi').onclick = () => copyText(d.tracking_no, 'No. resi disalin');
+  if ($('#paidBtn')) $('#paidBtn').onclick = async () => {
+    if (!confirm(`Konfirmasi: Anda sudah membayar ${rp(d.total)}?`)) return;
+    const b = $('#paidBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Mengirim…';
+    try { await api('pub_confirm', { token, note: $('#payNote').value }); toast('Terima kasih! Admin akan mengecek pembayaran Anda.'); renderInvoice(token, true); }
+    catch(e){ toast(e.message); b.disabled = false; b.textContent = '✓ Saya sudah bayar'; }
   };
-  $('#pw_save').onclick = async () => {
-    const a = $('#pw_new').value, b = $('#pw_new2').value;
-    if (a.length < 6) return toast('Password baru minimal 6 karakter');
-    if (a !== b) return toast('Konfirmasi password tidak sama');
-    busy(true);
-    try {
-      await api('changePassword', { newPassword:a });
-      const remembered = (()=>{ try { return !!localStorage.getItem('ds_pw'); } catch { return false; } })();
-      pw = a; savePw(a, remembered);
-      $('#pw_new').value = $('#pw_new2').value = '';
-      toast('Password diganti');
-    } catch(e){ fail(e); }
-    busy(false);
-  };
+  // pantau perubahan status otomatis
+  if (d.status !== 'batal' && d.status !== 'selesai')
+    invTimer = setTimeout(() => { if (new URLSearchParams(location.search).get('inv') === token && !document.hidden) renderInvoice(token, true); else invTimer = setTimeout(()=>renderInvoice(token,true), 30000); }, 30000);
 }
 
-boot();
+/* =====================================================================
+   LACAK PESANAN
+   ===================================================================== */
+$('#trackBtn').onclick = () => {
+  const mine = store_ls.get('dd_orders', []), buyer = store_ls.get('dd_buyer', {});
+  layer(`<div class="sheet">
+    <div class="sh"><h3>Lacak pesanan</h3><button class="x" data-close>×</button></div>
+    <div class="sb">
+      ${mine.length?`<b style="font-size:14px">Pesanan di perangkat ini</b>
+        <div style="margin:8px 0 18px">${mine.map(m=>`<a class="btn block" style="justify-content:space-between;margin-bottom:8px" href="?inv=${encodeURIComponent(m.token)}" data-go><span class="mono">${esc(m.no)}</span><span style="color:var(--muted);font-weight:500;font-size:13px">${new Date(m.at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} →</span></a>`).join('')}</div>`:''}
+      <b style="font-size:14px">Cari dengan no. pesanan</b>
+      <form id="trForm" style="margin-top:8px">
+        <div class="field"><label>No. pesanan</label><input name="no" required placeholder="DS261203-001" style="text-transform:uppercase"></div>
+        <div class="field"><label>No. WhatsApp saat pesan</label><input name="phone" required inputmode="tel" value="${esc(buyer.phone||'')}"></div>
+        <div class="err" id="trErr"></div>
+        <button class="btn primary block" id="trBtn">Lacak</button>
+      </form>
+    </div></div>`);
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); goto(a.getAttribute('href')); });
+  $('#trForm').onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target)), b = $('#trBtn');
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>'; $('#trErr').textContent = '';
+    try { const r = await api('pub_track', { order_no:d.no, phone:d.phone }); goto('?inv=' + encodeURIComponent(r.token)); }
+    catch(err){ $('#trErr').textContent = err.message; b.disabled = false; b.textContent = 'Lacak'; }
+  };
+};
+
+/* ---------------- layer (modal / sheet) ---------------- */
+function layer(html, mode){
+  $('#layer').innerHTML = `<div class="overlay ${mode||''}">${html}</div>`;
+  const ov = $('#layer .overlay');
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeLayer(); });
+  ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeLayer);
+  document.body.style.overflow = 'hidden';
+}
+function closeLayer(){ $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLayer(); });
+
+saveCart();
+route();
 </script>
 </body>
 </html>
