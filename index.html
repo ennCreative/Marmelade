@@ -6,7 +6,6 @@
 <title>DropDesk — Sistem Dropshipper</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#f5f6f4; --panel:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e3e6e2;
@@ -163,13 +162,12 @@ tbody tr:hover{background:#fafcfb}
   <div class="card pad auth">
     <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
     <h3 style="margin:0 0 6px">Hubungkan database</h3>
-    <p class="muted" style="margin:0 0 14px">Isi dari Supabase → Project Settings → API.</p>
+    <p class="muted" style="margin:0 0 14px">Tempel URL Web App dari Google Apps Script (Terapkan → Deployment baru → Aplikasi web).</p>
     <div class="grid">
-      <div><label>Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"></div>
-      <div><label>Publishable / anon key</label><input id="cfgKey" placeholder="sb_publishable_... atau eyJ..."></div>
+      <div><label>URL Web App</label><input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
       <div class="err" id="cfgErr"></div>
       <button class="btn primary" id="cfgSave">Simpan &amp; lanjut</button>
-      <div class="note">Tips: isi juga <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas skrip file ini supaya layar ini tidak muncul lagi di perangkat lain.</div>
+      <div class="note">Tips: isi juga <b>API_URL</b> di bagian atas skrip file ini supaya layar ini tidak muncul lagi di perangkat lain.</div>
     </div>
   </div>
 </section>
@@ -178,12 +176,12 @@ tbody tr:hover{background:#fafcfb}
 <section id="authView" class="center hidden">
   <div class="card pad auth">
     <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
-    <div class="tabs2"><button id="tabLogin" class="on">Masuk</button><button id="tabSignup">Daftar</button></div>
     <form id="authForm" class="grid">
-      <div><label>Email</label><input type="email" id="authEmail" required autocomplete="email"></div>
-      <div><label>Password</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
+      <div><label>Password akses</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
+      <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="authRemember" style="width:auto" checked> Ingat di perangkat ini</label>
       <div class="err" id="authErr"></div>
       <button class="btn primary" id="authBtn" type="submit">Masuk</button>
+      <div class="note">Login pertama kali: password yang Anda ketik (min. 6 karakter) otomatis menjadi password akses.</div>
     </form>
     <p class="small muted" style="text-align:center;margin:12px 0 0"><button class="btn ghost sm" id="resetCfg">Ganti koneksi database</button></p>
   </div>
@@ -211,9 +209,8 @@ tbody tr:hover{background:#fafcfb}
 /* =====================================================================
    KONFIGURASI — isi agar tidak perlu input manual di layar "Hubungkan database"
    ===================================================================== */
-const SUPABASE_URL = '';   // contoh: 'https://abcd1234.supabase.co'
-const SUPABASE_KEY = '';   // publishable key (sb_publishable_...) atau anon key
-const APP_NAME     = 'DropDesk';
+const API_URL  = '';   // URL Web App Apps Script, contoh: 'https://script.google.com/macros/s/AKfy.../exec'
+const APP_NAME = 'DropDesk';
 
 /* ===================================================================== */
 const STATUSES = [
@@ -230,7 +227,7 @@ const CHANNELS = ['WhatsApp','Instagram','TikTok Shop','Shopee','Tokopedia','Fac
 const COURIERS = ['JNE','J&T','SiCepat','AnterAja','Ninja Xpress','ID Express','POS Indonesia','SPX','Lion Parcel','Gosend/Grab','Lainnya'];
 const PLATFORMS = ['WhatsApp','Shopee','Tokopedia','TikTok Shop','Website','Lainnya'];
 
-let sb = null, user = null;
+let apiUrl = null, pw = null, user = null;
 const S = { settings:null, suppliers:[], products:[], customers:[], orders:[] };
 let currentPage = 'dashboard';
 const ui = { orderStatus:'semua', orderQ:'', orderMonth:'', productQ:'', productSup:'', custQ:'', supQ:'',
@@ -274,87 +271,84 @@ const counts = o => !['batal','retur'].includes(o.status);
 document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
 document.title = APP_NAME + ' — Sistem Dropshipper';
 
-function getCfg(){
-  if (SUPABASE_URL && SUPABASE_KEY) return {url:SUPABASE_URL, key:SUPABASE_KEY};
-  try { return JSON.parse(localStorage.getItem('ds_cfg')||'null'); } catch { return null; }
+function getApiUrl(){
+  if (API_URL) return API_URL;
+  try { return localStorage.getItem('ds_api'); } catch { return null; }
 }
+function getSavedPw(){
+  try { return localStorage.getItem('ds_pw') || sessionStorage.getItem('ds_pw'); } catch { return null; }
+}
+function savePw(p, remember){
+  try {
+    localStorage.removeItem('ds_pw'); sessionStorage.removeItem('ds_pw');
+    if (p) (remember ? localStorage : sessionStorage).setItem('ds_pw', p);
+  } catch {}
+}
+
+/* Panggil Apps Script. text/plain supaya tidak ada preflight CORS. */
+async function api(action, payload = {}, password = pw){
+  let res;
+  try {
+    res = await fetch(apiUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action, password, ...payload }) });
+  } catch(e){ throw new Error('Tidak bisa terhubung ke Google Apps Script. Cek internet / URL Web App.'); }
+  let j;
+  try { j = await res.json(); }
+  catch { throw new Error('Respons Apps Script tidak valid. Pastikan akses Web App = "Siapa saja".'); }
+  if (!j.ok) {
+    if (/Password salah/i.test(j.error) && action !== 'login') { savePw(null); pw = null; show('authView'); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
 async function boot(){
-  const cfg = getCfg();
-  if (!cfg) { show('setupView'); return; }
-  try { sb = supabase.createClient(cfg.url, cfg.key); }
-  catch(e){ $('#cfgErr').textContent = 'Koneksi tidak valid: ' + e.message; show('setupView'); return; }
-  const { data:{ session } } = await sb.auth.getSession();
-  sb.auth.onAuthStateChange((_e, s) => { if (!s && user) { user=null; show('authView'); } });
-  if (session) await enterApp(session.user); else show('authView');
+  apiUrl = getApiUrl();
+  if (!apiUrl) { show('setupView'); return; }
+  pw = getSavedPw();
+  if (pw) {
+    try { await enterApp(); return; } catch(e){ pw = null; savePw(null); $('#authErr').textContent = e.message; }
+  }
+  show('authView');
 }
 $('#cfgSave').onclick = async () => {
-  const url = $('#cfgUrl').value.trim().replace(/\/+$/,''), key = $('#cfgKey').value.trim();
-  if (!/^https:\/\/.+/.test(url) || key.length < 20) { $('#cfgErr').textContent = 'URL atau key belum benar.'; return; }
-  try { localStorage.setItem('ds_cfg', JSON.stringify({url,key})); } catch {}
-  boot();
+  const url = $('#cfgUrl').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) { $('#cfgErr').textContent = 'URL harus berupa URL Web App dari script.google.com (berakhiran /exec).'; return; }
+  try { localStorage.setItem('ds_api', url); } catch {}
+  $('#cfgErr').textContent = ''; boot();
 };
-$('#resetCfg').onclick = () => { try{localStorage.removeItem('ds_cfg')}catch{}; if (SUPABASE_URL) toast('Koneksi diatur di dalam file'); else show('setupView'); };
+$('#resetCfg').onclick = () => { try{localStorage.removeItem('ds_api')}catch{}; if (API_URL) toast('Koneksi diatur di dalam file (API_URL)'); else { $('#cfgUrl').value = apiUrl||''; show('setupView'); } };
 
 /* ---------------- auth ---------------- */
-let authMode = 'login';
-$('#tabLogin').onclick = () => setAuthMode('login');
-$('#tabSignup').onclick = () => setAuthMode('signup');
-function setAuthMode(m){
-  authMode = m;
-  $('#tabLogin').classList.toggle('on', m==='login'); $('#tabSignup').classList.toggle('on', m==='signup');
-  $('#authBtn').textContent = m==='login' ? 'Masuk' : 'Buat akun';
-  $('#authErr').textContent = '';
-}
 $('#authForm').onsubmit = async ev => {
   ev.preventDefault();
-  const email = $('#authEmail').value.trim(), password = $('#authPass').value;
-  $('#authErr').textContent = ''; $('#authBtn').disabled = true;
+  const password = $('#authPass').value;
+  $('#authErr').textContent = ''; $('#authBtn').disabled = true; $('#authBtn').textContent = 'Memeriksa…';
   try {
-    if (authMode === 'login') {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      await enterApp(data.user);
-    } else {
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) throw error;
-      if (data.session) await enterApp(data.user);
-      else { setAuthMode('login'); $('#authErr').style.color='var(--good)'; $('#authErr').textContent = 'Akun dibuat. Cek email untuk konfirmasi, lalu masuk.'; }
-    }
-  } catch(e){ $('#authErr').style.color=''; $('#authErr').textContent = e.message === 'Invalid login credentials' ? 'Email atau password salah.' : e.message; }
-  $('#authBtn').disabled = false;
+    await api('login', {}, password);
+    pw = password; savePw(password, $('#authRemember').checked);
+    $('#authPass').value = '';
+    await enterApp();
+  } catch(e){ $('#authErr').textContent = e.message; }
+  $('#authBtn').disabled = false; $('#authBtn').textContent = 'Masuk';
 };
-$('#logoutBtn').onclick = async () => { await sb.auth.signOut(); user=null; show('authView'); };
+$('#logoutBtn').onclick = () => { savePw(null); pw = null; user = null; show('authView'); };
 
-async function enterApp(u){
-  user = u; $('#userEmail').textContent = u.email;
+async function enterApp(){
+  await loadAll(true);
+  user = { name: S.settings?.store_name || 'Toko' };
+  $('#userEmail').textContent = user.name;
   show('appView');
-  await loadAll();
   go(currentPage);
 }
 
 /* ---------------- data ---------------- */
-async function loadAll(){
+async function loadAll(throwErr){
   busy(true);
   try {
-    const [st, sup, prod, cust, ord] = await Promise.all([
-      sb.from('store_settings').select('*').maybeSingle(),
-      sb.from('suppliers').select('*').order('name'),
-      sb.from('products').select('*').order('name'),
-      sb.from('customers').select('*').order('name'),
-      sb.from('orders').select('*, order_items(*)').order('order_date',{ascending:false}).order('created_at',{ascending:false}),
-    ]);
-    for (const r of [st,sup,prod,cust,ord]) if (r.error) throw r.error;
-    S.settings = st.data;
-    if (!S.settings) {
-      const { data, error } = await sb.from('store_settings').insert({ store_name:'Toko Saya' }).select().single();
-      if (error) throw error; S.settings = data;
-    }
-    S.suppliers = sup.data; S.products = prod.data; S.customers = cust.data; S.orders = ord.data;
-  } catch(e){
-    if (/relation .* does not exist|Could not find the table/i.test(e.message||''))
-      toast('Tabel belum dibuat — jalankan schema.sql di Supabase');
-    else fail(e);
-  }
+    const d = await api('getAll');
+    S.settings = d.settings; S.suppliers = d.suppliers; S.products = d.products; S.customers = d.customers; S.orders = d.orders;
+  } catch(e){ busy(false); if (throwErr) throw e; fail(e); return; }
   busy(false);
 }
 
@@ -504,11 +498,12 @@ async function advance(id){
 }
 async function updateOrder(id, patch){
   busy(true);
-  const { data, error } = await sb.from('orders').update(patch).eq('id',id).select('*, order_items(*)').single();
+  try {
+    const data = await api('save', { table:'orders', row:{ id, ...patch } });
+    S.orders = S.orders.map(o=>o.id===id ? { ...data, order_items:o.order_items } : o);
+    toast('Pesanan diperbarui'); rerender();
+  } catch(e){ fail(e); }
   busy(false);
-  if (error) return fail(error);
-  S.orders = S.orders.map(o=>o.id===id?data:o);
-  toast('Pesanan diperbarui'); rerender();
 }
 
 function nextOrderNo(date){
@@ -657,22 +652,13 @@ async function saveOrder(){
   try {
     // simpan pelanggan baru
     if (!rec.customer_id && $('#f_savecust').checked) {
-      const { data:c, error } = await sb.from('customers').insert({ name:rec.customer_name, phone:rec.customer_phone||null, address:rec.shipping_address||null }).select().single();
-      if (error) throw error;
+      const c = await api('save', { table:'customers', row:{ name:rec.customer_name, phone:rec.customer_phone||null, address:rec.shipping_address||null } });
       S.customers.push(c); S.customers.sort((a,b)=>a.name.localeCompare(b.name)); rec.customer_id = c.id;
     }
-    let orderId = draft.id;
-    if (isEdit) {
-      const { error } = await sb.from('orders').update(rec).eq('id', orderId); if (error) throw error;
-      const { error:e2 } = await sb.from('order_items').delete().eq('order_id', orderId); if (e2) throw e2;
-    } else {
-      const { data, error } = await sb.from('orders').insert(rec).select().single(); if (error) throw error;
-      orderId = data.id;
-    }
-    const rows = items.map(i => ({ order_id:orderId, product_id:i.product_id||null, supplier_id:i.supplier_id||null,
+    const rows = items.map(i => ({ product_id:i.product_id||null, supplier_id:i.supplier_id||null,
       product_name:i.product_name.trim(), qty:i.qty, cost_price:i.cost_price, sell_price:i.sell_price }));
-    const { error:e3 } = await sb.from('order_items').insert(rows); if (e3) throw e3;
-    const { data:full, error:e4 } = await sb.from('orders').select('*, order_items(*)').eq('id', orderId).single(); if (e4) throw e4;
+    const full = await api('saveOrder', { order:{ ...(isEdit ? {id:draft.id} : {}), ...rec }, items:rows });
+    const orderId = full.id;
     S.orders = isEdit ? S.orders.map(o=>o.id===orderId?full:o) : [full, ...S.orders];
     S.orders.sort((a,b)=> b.order_date.localeCompare(a.order_date) || b.created_at.localeCompare(a.created_at));
     closeModal(); toast(isEdit?'Pesanan diperbarui':'Pesanan disimpan'); rerender();
@@ -682,8 +668,9 @@ async function saveOrder(){
 }
 async function deleteOrder(id){
   if (!confirm('Hapus pesanan ini? Tindakan tidak bisa dibatalkan.')) return;
-  busy(true); const { error } = await sb.from('orders').delete().eq('id',id); busy(false);
-  if (error) return fail(error);
+  busy(true);
+  try { await api('delete', { table:'orders', id }); } catch(e){ busy(false); return fail(e); }
+  busy(false);
   S.orders = S.orders.filter(o=>o.id!==id); closeModal(); toast('Pesanan dihapus'); rerender();
 }
 
@@ -934,10 +921,10 @@ function openCustomer(id){
 /* ---------- simpan/hapus generik ---------- */
 async function saveRow(table, id, rec){
   busy(true);
-  const q = id ? sb.from(table).update(rec).eq('id',id) : sb.from(table).insert(rec);
-  const { data, error } = await q.select().single();
+  let data;
+  try { data = await api('save', { table, row: id ? { id, ...rec } : rec }); }
+  catch(e){ busy(false); return fail(e); }
   busy(false);
-  if (error) return fail(error);
   const key = {products:'products', suppliers:'suppliers', customers:'customers'}[table];
   S[key] = id ? S[key].map(x=>x.id===id?data:x) : [...S[key], data];
   S[key].sort((a,b)=>a.name.localeCompare(b.name));
@@ -945,8 +932,9 @@ async function saveRow(table, id, rec){
 }
 async function delRow(table, id, msg){
   if (!confirm(msg)) return;
-  busy(true); const { error } = await sb.from(table).delete().eq('id',id); busy(false);
-  if (error) return fail(error);
+  busy(true);
+  try { await api('delete', { table, id }); } catch(e){ busy(false); return fail(e); }
+  busy(false);
   S[table] = S[table].filter(x=>x.id!==id);
   if (table==='products') S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.product_id===id) i.product_id=null; }));
   if (table==='suppliers') { S.products.forEach(p=>{ if(p.supplier_id===id) p.supplier_id=null; }); S.orders.forEach(o=>itemsOf(o).forEach(i=>{ if(i.supplier_id===id) i.supplier_id=null; })); }
@@ -1029,6 +1017,12 @@ function renderSettings(){
     <div><label>Markup default (%)</label><input id="st_mk" inputmode="numeric" value="${st.default_markup ?? 30}"></div>
     <div style="align-self:end"><button class="btn primary" id="st_save">Simpan pengaturan</button></div>
   </div>
+  <div class="card pad grid g3" style="max-width:760px;margin-top:14px">
+    <div class="span2" style="grid-column:1/-1"><b>Ganti password akses</b><div class="small muted">Dipakai semua perangkat yang membuka aplikasi ini. Data tersimpan di Google Sheets Anda.</div></div>
+    <div><label>Password baru</label><input type="password" id="pw_new" autocomplete="new-password"></div>
+    <div><label>Ulangi password baru</label><input type="password" id="pw_new2" autocomplete="new-password"></div>
+    <div style="align-self:end"><button class="btn" id="pw_save">Ganti password</button></div>
+  </div>
   <div class="card pad" style="max-width:760px;margin-top:14px">
     <b>Alur kerja dropship</b>
     <ol class="muted" style="margin:8px 0 0;padding-left:18px">
@@ -1043,10 +1037,26 @@ function renderSettings(){
     const rec = { store_name:$('#st_name').value.trim()||'Toko Saya', store_phone:$('#st_phone').value.trim()||null,
       payment_info:$('#st_pay').value.trim()||null, default_markup:num($('#st_mk').value) };
     busy(true);
-    const { data, error } = await sb.from('store_settings').update(rec).eq('user_id', user.id).select().single();
+    try {
+      S.settings = await api('save', { table:'settings', row:rec });
+      $('#userEmail').textContent = S.settings.store_name;
+      toast('Pengaturan disimpan');
+    } catch(e){ fail(e); }
     busy(false);
-    if (error) return fail(error);
-    S.settings = data; toast('Pengaturan disimpan');
+  };
+  $('#pw_save').onclick = async () => {
+    const a = $('#pw_new').value, b = $('#pw_new2').value;
+    if (a.length < 6) return toast('Password baru minimal 6 karakter');
+    if (a !== b) return toast('Konfirmasi password tidak sama');
+    busy(true);
+    try {
+      await api('changePassword', { newPassword:a });
+      const remembered = (()=>{ try { return !!localStorage.getItem('ds_pw'); } catch { return false; } })();
+      pw = a; savePw(a, remembered);
+      $('#pw_new').value = $('#pw_new2').value = '';
+      toast('Password diganti');
+    } catch(e){ fail(e); }
+    busy(false);
   };
 }
 
