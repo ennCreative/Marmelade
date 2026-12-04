@@ -3,52 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DropDesk Admin</title>
+<title>Marmelada Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f6f4; --panel:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e3e6e2;
-  --accent:#0f6b5c; --accent-2:#e7f2ef; --warn:#b45309; --warn-2:#fdf3e4;
-  --bad:#b42318; --bad-2:#fdecea; --good:#157f3b; --good-2:#e6f4ea;
-  --info:#1d4ed8; --info-2:#e8eefc; --radius:12px;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+  --bg:#F6F5F0; --panel:#ffffff; --ink:#13322B; --muted:#5E6B66; --line:#E7E5DD;
+  --accent:#13322B; --accent-2:#E4EDE8; --orange:#F26B1D; --peel:#FFE9D9; --warn:#9A4A06; --warn-2:#FFF1E2;
+  --bad:#b42318; --bad-2:#fdecea; --good:#1E7A46; --good-2:#E4F3EA;
+  --info:#1d4ed8; --info-2:#e8eefc; --radius:16px;
+  --shadow:0 1px 2px rgba(19,50,43,.04);
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent)}
 .hidden{display:none!important}
 
 /* ---------- layout ---------- */
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-.side{background:#14201c;color:#cfd8d4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;padding:4px 8px 18px}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-size:15px}
-.nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.side{background:var(--ink);color:#C9D8D1;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;padding:2px 8px 22px}
+.brand .logo{width:32px;height:32px;display:block;flex:none}
+.brand .logo svg{width:100%;height:100%}
+.auth .brand{color:var(--ink);font-size:26px}
+.auth .brand .logo{width:40px;height:40px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left;font-weight:500;position:relative}
 .nav-btn:hover{background:rgba(255,255,255,.06)}
 .nav-btn.active{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
-.nav-btn .ic{width:18px;text-align:center;opacity:.9}
-.side .foot{margin-top:auto;font-size:12px;color:#8fa19a;padding:8px;border-top:1px solid rgba(255,255,255,.08)}
-.side .foot button{background:none;border:0;color:#cfd8d4;padding:0;cursor:pointer;text-decoration:underline}
-main{padding:24px 28px 90px;max-width:1200px;width:100%;min-width:0}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.head h1{font-size:22px;margin:0}
+.nav-btn.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--orange)}
+.nav-btn .ic{width:20px;height:20px;display:grid;place-items:center;opacity:.9}
+.nav-btn .ic svg{width:19px;height:19px}
+.side .foot{margin-top:auto;font-size:12.5px;color:#8FA9A0;padding:8px;border-top:1px solid rgba(255,255,255,.08)}
+.side .foot button{background:none;border:0;color:#E4EDE8;padding:0;cursor:pointer;text-decoration:underline}
+main{padding:30px 36px 90px;max-width:1240px;width:100%;min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-family:var(--display);font-size:32px;line-height:1.05;letter-spacing:-.03em;margin:0}
 .head p{margin:2px 0 0;color:var(--muted)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* ---------- components ---------- */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .pad{padding:16px}
-.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .btn:hover{border-color:#c9cec9}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{filter:brightness(1.07)}
+.btn.primary:hover{background:#1d463d}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 .btn.danger{color:var(--bad)}
-.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.sm{padding:6px 12px;font-size:12.5px}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn:disabled{opacity:.55;cursor:default}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;outline:none}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
 textarea{min-height:70px;resize:vertical}
 label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
@@ -57,9 +66,12 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}
-.stat{padding:16px}
-.stat .k{color:var(--muted);font-size:12.5px;font-weight:600}
-.stat .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat{padding:18px 20px}
+.stat .k{color:var(--muted);font-size:13px;font-weight:600}
+.stat .v{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.1;font-variant-numeric:tabular-nums}
+.grid.g4>.stat:nth-child(2){background:var(--ink);border-color:var(--ink);color:#fff}
+.grid.g4>.stat:nth-child(2) .k,.grid.g4>.stat:nth-child(2) .s{color:#A9C2B8}
+.grid.g4>.stat:nth-child(2) .pos{color:#FFB27E}
 .stat .s{color:var(--muted);font-size:12px;margin-top:2px}
 .search{max-width:260px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -67,9 +79,9 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfa;position:sticky;top:0}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:#FAF9F5;position:sticky;top:0}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#fafcfb}
+tbody tr:hover{background:#FBFAF6}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl-wrap{overflow:auto}
 .muted{color:var(--muted)}
@@ -98,14 +110,15 @@ tbody tr:hover{background:#fafcfb}
 .bar-list .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .bar-list .item:last-child{border-bottom:0}
 .bar{grid-column:1/-1;height:6px;background:var(--accent-2);border-radius:6px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.bar{background:var(--peel)}
+.bar>i{display:block;height:100%;background:var(--orange);border-radius:6px}
 
 /* ---------- pembayaran / toko ---------- */
 .pay-belum{background:#eef0ee;color:#5b625e}
 .pay-menunggu{background:var(--warn-2);color:var(--warn)}
 .pay-lunas{background:var(--good-2);color:var(--good)}
-.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;margin-left:auto}
-.alert{border:1px solid #f3d19c;background:var(--warn-2);color:#7a4a06;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 6px;border-radius:99px;background:var(--orange);color:var(--ink);font-size:11px;font-weight:700;margin-left:auto}
+.alert{border:1px solid #F6CFA8;background:var(--warn-2);color:#7a4a06;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .thumb-up{display:flex;gap:12px;align-items:center}
 .thumb-up img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fafbfa}
 .qris-prev{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -115,12 +128,12 @@ tbody tr:hover{background:#fafcfb}
 .switch input{width:auto}
 
 /* ---------- modal ---------- */
-.modal-bg{position:fixed;inset:0;background:rgba(15,22,19,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
-.modal{width:100%;max-width:720px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,28,24,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.modal{width:100%;max-width:720px;background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(10,28,24,.45)}
 .modal.wide{max-width:920px}
-.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
-.modal .mh h3{margin:0;font-size:17px}
-.modal .mb{padding:18px}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;font-family:var(--display);font-size:21px;letter-spacing:-.02em}
+.modal .mb{padding:20px 22px}
 .modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
 .items-tbl td,.items-tbl th{padding:6px}
@@ -133,17 +146,18 @@ tbody tr:hover{background:#fafcfb}
 /* ---------- auth / setup ---------- */
 .center{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth{width:100%;max-width:400px}
-.auth .brand{color:var(--ink);justify-content:center;padding:0 0 18px;font-size:20px}
-.auth .brand .logo{color:#fff}
+.auth .brand{justify-content:center;padding:0 0 20px}
+.center{background:radial-gradient(circle at 85% -10%,var(--peel) 0,transparent 40%),var(--bg)}
+.auth.card{border-radius:24px;padding:28px}
 .tabs2{display:flex;background:#eef0ee;border-radius:10px;padding:3px;margin-bottom:14px}
 .tabs2 button{flex:1;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
 .tabs2 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
 .note{font-size:12.5px;color:var(--muted);background:#fafbfa;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .err{color:var(--bad);font-size:13px;min-height:18px}
 
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14201c;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
 #toast.show{opacity:1}
-.loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--accent);z-index:100;animation:ld 1s infinite linear;transform-origin:left}
+.loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--orange);z-index:100;animation:ld 1s infinite linear;transform-origin:left}
 @keyframes ld{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 
 /* ---------- mobile ---------- */
@@ -153,6 +167,8 @@ tbody tr:hover{background:#fafcfb}
   .side .brand,.side .foot{display:none}
   .nav-btn{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;align-items:center;min-width:64px;flex:1 0 64px}
   .nav-btn .ic{font-size:17px}
+  .nav-btn.active::before{left:20%;right:20%;top:auto;bottom:-6px;width:auto;height:3px;border-radius:3px 3px 0 0}
+  .head h1{font-size:26px}
   main{padding:16px 14px 90px}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g3,.g2{grid-template-columns:1fr}
@@ -174,7 +190,7 @@ tbody tr:hover{background:#fafcfb}
 <!-- ============ SETUP (koneksi Supabase) ============ -->
 <section id="setupView" class="center hidden">
   <div class="card pad auth">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
+    <div class="brand"><span class="logo"></span><span class="app-name">Marmelada</span></div>
     <h3 style="margin:0 0 6px">Hubungkan database</h3>
     <p class="muted" style="margin:0 0 14px">Tempel URL Web App dari Google Apps Script (Terapkan → Deployment baru → Aplikasi web).</p>
     <div class="grid">
@@ -189,7 +205,7 @@ tbody tr:hover{background:#fafcfb}
 <!-- ============ LOGIN ============ -->
 <section id="authView" class="center hidden">
   <div class="card pad auth">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
+    <div class="brand"><span class="logo"></span><span class="app-name">Marmelada</span></div>
     <form id="authForm" class="grid">
       <div><label>Password akses</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
       <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="authRemember" style="width:auto" checked> Ingat di perangkat ini</label>
@@ -204,15 +220,15 @@ tbody tr:hover{background:#fafcfb}
 <!-- ============ APP ============ -->
 <div id="appView" class="app hidden">
   <aside class="side">
-    <div class="brand"><span class="logo">⇄</span><span class="app-name">DropDesk</span></div>
-    <button class="nav-btn" data-page="dashboard"><span class="ic">◧</span>Dashboard</button>
-    <button class="nav-btn" data-page="orders"><span class="ic">🧾</span>Pesanan<span class="badge hidden" id="navBadge"></span></button>
-    <button class="nav-btn" data-page="products"><span class="ic">📦</span>Produk</button>
-    <button class="nav-btn" data-page="suppliers"><span class="ic">🏭</span>Supplier</button>
-    <button class="nav-btn" data-page="customers"><span class="ic">👥</span>Pelanggan</button>
-    <button class="nav-btn" data-page="store"><span class="ic">🛍</span>Toko Online</button>
-    <button class="nav-btn" data-page="reports"><span class="ic">📈</span>Laporan</button>
-    <button class="nav-btn" data-page="settings"><span class="ic">⚙</span>Pengaturan</button>
+    <div class="brand"><span class="logo"></span><span class="app-name">Marmelada</span></div>
+    <button class="nav-btn" data-page="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Dashboard</button>
+    <button class="nav-btn" data-page="orders"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Pesanan<span class="badge hidden" id="navBadge"></span></button>
+    <button class="nav-btn" data-page="products"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>Produk</button>
+    <button class="nav-btn" data-page="suppliers"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l5 3V10l5 3V6l8 4v11z"/><path d="M3 21h18"/></svg></span>Supplier</button>
+    <button class="nav-btn" data-page="customers"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>Pelanggan</button>
+    <button class="nav-btn" data-page="store"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg></span>Toko Online</button>
+    <button class="nav-btn" data-page="reports"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Laporan</button>
+    <button class="nav-btn" data-page="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Pengaturan</button>
     <div class="foot"><div id="userEmail" style="word-break:break-all"></div><button id="refreshBtn">Muat ulang</button> · <button id="logoutBtn">Keluar</button></div>
   </aside>
   <main id="page"></main>
@@ -225,7 +241,7 @@ tbody tr:hover{background:#fafcfb}
    KONFIGURASI — isi agar tidak perlu input manual di layar "Hubungkan database"
    ===================================================================== */
 const API_URL  = 'https://script.google.com/macros/s/AKfycbxu2eUZgGZxO5QpeUhP7jNtw1-bh8pGe9ZasdwVyDCZb94G0ziebUKAK3o_gmW1uyAovg/exec';   // URL Web App Apps Script, contoh: 'https://script.google.com/macros/s/AKfy.../exec'
-const APP_NAME = 'DropDesk';
+const APP_NAME = 'Marmelada';
 
 /* ===================================================================== */
 const STATUSES = [
@@ -316,7 +332,17 @@ const counts = o => !['batal','retur'].includes(o.status);
 
 /* ---------------- boot ---------------- */
 document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
-document.title = APP_NAME + ' Admin';
+function slice(){
+  const c = 240, segs = 10; let w = '';
+  for (let i = 0; i < segs; i++){
+    const a0 = (i/segs)*2*Math.PI + 0.05, a1 = ((i+1)/segs)*2*Math.PI - 0.05, r = 176, ri = 22;
+    const p = (a, rr) => (c + rr*Math.cos(a)).toFixed(1) + ' ' + (c + rr*Math.sin(a)).toFixed(1);
+    w += `<path d="M${p(a0,ri)} L${p(a0,r)} A${r} ${r} 0 0 1 ${p(a1,r)} L${p(a1,ri)} Z" fill="#F7954F"/>`;
+  }
+  return `<svg viewBox="0 0 480 480" aria-hidden="true"><circle cx="240" cy="240" r="236" fill="#F26B1D"/><circle cx="240" cy="240" r="200" fill="#FFE9D9"/><circle cx="240" cy="240" r="188" fill="#FFD2B0"/>${w}<circle cx="240" cy="240" r="16" fill="#FFE9D9"/></svg>`;
+}
+document.querySelectorAll('.brand .logo').forEach(e=>e.innerHTML=slice());
+document.title = APP_NAME + ' · Admin';
 
 function getApiUrl(){
   if (API_URL) return API_URL;
@@ -1178,7 +1204,7 @@ function renderStore(){
       <b>Tampilan toko</b>
       <div><label>Tagline / slogan</label><input id="so_tag" value="${esc(st.tagline||'')}" placeholder="mis. Fashion kekinian, harga bersahabat"></div>
       <div class="grid g2">
-        <div><label>Warna utama</label><input type="color" id="so_color" value="${esc(st.accent_color||'#0f6b5c')}" style="height:40px;padding:4px"></div>
+        <div><label>Warna utama</label><input type="color" id="so_color" value="${esc(st.accent_color && st.accent_color.toLowerCase()!=='#0f6b5c' ? st.accent_color : '#F26B1D')}" style="height:40px;padding:4px"></div>
         <div><label>No. WA admin (untuk tombol chat)</label><input id="so_phone" value="${esc(st.store_phone||'')}" inputmode="tel"></div>
       </div>
       <div><label>Banner (opsional)</label>
