@@ -11,19 +11,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* palet logo Marmelade: #a97c50 · #f6b8b2 · #a3dba1 · #fef5f6 · golden */
-  --bg:#FEF5F6; --panel:#ffffff; --ink:#4A2C17; --muted:#7B5E4B; --line:#F1DCD8;
-  --accent:#4A2C17; --accent-2:#FBE7E5; --orange:#C9973A; --peel:#FCE4E1; --warn:#8A5A12; --warn-2:#FFF3DF;
-  --brown:#A97C50; --rose:#F6B8B2; --mint:#A3DBA1;
-  --gold:linear-gradient(100deg,#D6A03A 0%,#F4E48A 40%,#DDA63B 66%,#F2D77B 100%);
-  --bad:#a8323a; --bad-2:#fde8ea; --good:#2F6B33; --good-2:#E4F5E3;
-  --info:#3B5BA9; --info-2:#E9EEFA; --radius:16px;
-  --shadow:0 1px 2px rgba(74,44,23,.04);
+  /* palet Veneta Store: #013A71 navy · #B0B3B8 abu · #009788 teal · #FE6F20 oranye · #F5F5DB krem · #333333 arang */
+  --navy:#013A71; --teal:#009788; --cream:#F5F5DB; --grey:#B0B3B8; --charcoal:#333333;
+  --bg:#F5F5DB; --panel:#ffffff; --ink:#013A71; --text:#333333; --muted:#5E646C; --line:#DFE0D3;
+  --accent:#013A71; --accent-2:#E5ECF4; --orange:#FE6F20; --peel:#FFEBDD; --warn:#A54A0C; --warn-2:#FFEBDD;
+  --brown:#009788; --rose:#FE6F20; --mint:#009788;
+  --gold:#FE6F20;
+  --bad:#B42318; --bad-2:#FDECEA; --good:#00776B; --good-2:#DCF1EE;
+  --info:#013A71; --info-2:#E5ECF4; --radius:16px;
+  --shadow:0 1px 2px rgba(1,58,113,.05);
   --display:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent)}
@@ -31,20 +32,21 @@ a{color:var(--accent)}
 
 /* ---------- layout ---------- */
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-.side{background:linear-gradient(180deg,#4A2C17 0%,#3B2212 100%);color:#EAD5CB;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side{background:linear-gradient(180deg,#013A71 0%,#012A52 100%);color:#C9D7E8;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:12px;color:#fff;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;padding:2px 6px 22px}
-.brand .logo{width:42px;height:42px;display:block;flex:none;border-radius:50%;padding:2px;background:var(--gold)}
-.brand .logo img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+.brand .logo{height:38px;display:block;flex:none}
+.brand .logo img{height:100%;width:auto;display:block}
+.brand .logo + .app-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .auth .brand{color:var(--ink);font-size:26px;flex-direction:column;gap:10px}
-.auth .brand .logo{width:96px;height:96px;padding:4px;box-shadow:0 18px 40px -18px rgba(154,107,46,.6)}
+.auth .brand .logo{height:56px}
 .nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left;font-weight:500;position:relative}
-.nav-btn:hover{background:rgba(246,184,178,.08)}
-.nav-btn.active{background:rgba(246,184,178,.16);color:#fff;font-weight:600}
-.nav-btn.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--gold)}
+.nav-btn:hover{background:rgba(255,255,255,.07)}
+.nav-btn.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav-btn.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--orange)}
 .nav-btn .ic{width:20px;height:20px;display:grid;place-items:center;opacity:.9}
 .nav-btn .ic svg{width:19px;height:19px}
-.side .foot{margin-top:auto;font-size:12.5px;color:#C9A894;padding:8px;border-top:1px solid rgba(246,184,178,.14)}
-.side .foot button{background:none;border:0;color:#FCE4E1;padding:0;cursor:pointer;text-decoration:underline}
+.side .foot{margin-top:auto;font-size:12.5px;color:#9FB4CC;padding:8px;border-top:1px solid rgba(255,255,255,.12)}
+.side .foot button{background:none;border:0;color:#fff;padding:0;cursor:pointer;text-decoration:underline}
 main{padding:30px 36px 90px;max-width:1240px;width:100%;min-width:0}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 .head h1{font-family:var(--display);font-weight:800;font-size:29px;line-height:1.1;letter-spacing:-.03em;margin:0}
@@ -56,10 +58,10 @@ main{padding:30px 36px 90px;max-width:1240px;width:100%;min-width:0}
 .pad{padding:16px}
 .btn{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
-.btn:hover{border-color:#E5C4BE}
+.btn:hover{border-color:#B0B3B8}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:#5E3A20}
-.btn.orange{background:var(--gold);border-color:#D9A845;color:var(--ink)}
+.btn.primary:hover{background:#0B4F92}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.danger{color:var(--bad)}
 .btn.sm{padding:6px 12px;font-size:12.5px}
 .btn.ghost{border-color:transparent;background:transparent}
@@ -77,8 +79,8 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 .stat .k{color:var(--muted);font-size:13px;font-weight:600}
 .stat .v{font-family:var(--sans);font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:6px;line-height:1.1;font-variant-numeric:tabular-nums}
 .grid.g4>.stat:nth-child(2){background:var(--ink);border-color:var(--ink);color:#fff}
-.grid.g4>.stat:nth-child(2) .k,.grid.g4>.stat:nth-child(2) .s{color:#E3C6B6}
-.grid.g4>.stat:nth-child(2) .pos{color:#F3D98A}
+.grid.g4>.stat:nth-child(2) .k,.grid.g4>.stat:nth-child(2) .s{color:#C9D7E8}
+.grid.g4>.stat:nth-child(2) .pos{color:#FFB07F}
 .stat .s{color:var(--muted);font-size:12px;margin-top:2px}
 .search{max-width:260px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -86,9 +88,9 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12.5px;color:var(--muted);font-weight:600;background:#FDF2F1;position:sticky;top:0}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:#F3F4EA;position:sticky;top:0}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#FEF8F8}
+tbody tr:hover{background:#FAFAF2}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl-wrap{overflow:auto}
 .muted{color:var(--muted)}
@@ -102,7 +104,7 @@ tbody tr:hover{background:#FEF8F8}
 .st-diproses{background:var(--warn-2);color:var(--warn)}
 .st-dikirim{background:#e6f3fb;color:#0369a1}
 .st-selesai{background:var(--good-2);color:var(--good)}
-.st-batal{background:#F6EAE8;color:#6E5A4E}
+.st-batal{background:#ECEDE4;color:#4F555C}
 .st-retur{background:var(--bad-2);color:var(--bad)}
 .stk-tersedia{background:var(--good-2);color:var(--good)}
 .stk-terbatas{background:var(--warn-2);color:var(--warn)}
@@ -118,16 +120,16 @@ tbody tr:hover{background:#FEF8F8}
 .bar-list .item:last-child{border-bottom:0}
 .bar{grid-column:1/-1;height:6px;background:var(--accent-2);border-radius:6px;overflow:hidden}
 .bar{background:var(--peel)}
-.bar>i{display:block;height:100%;background:var(--brown);border-radius:6px}
+.bar>i{display:block;height:100%;background:var(--teal);border-radius:6px}
 
 /* ---------- pembayaran / toko ---------- */
-.pay-belum{background:#F6EAE8;color:#6E5A4E}
+.pay-belum{background:#ECEDE4;color:#4F555C}
 .pay-menunggu{background:var(--warn-2);color:var(--warn)}
 .pay-lunas{background:var(--good-2);color:var(--good)}
-.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 6px;border-radius:99px;background:var(--rose);color:var(--ink);font-size:11px;font-weight:700;margin-left:auto}
+.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 6px;border-radius:99px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;margin-left:auto}
 .alert{border:1px solid #F6CFA8;background:var(--warn-2);color:#7a4a06;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .thumb-up{display:flex;gap:12px;align-items:center}
-.thumb-up img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#FDF6F5}
+.thumb-up img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#FAFAF2}
 .qris-prev{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
 .link-box{display:flex;gap:8px}
 .link-box input{font-family:ui-monospace,monospace;font-size:12.5px}
@@ -135,8 +137,8 @@ tbody tr:hover{background:#FEF8F8}
 .switch input{width:auto}
 
 /* ---------- modal ---------- */
-.modal-bg{position:fixed;inset:0;background:rgba(60,32,18,.42);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
-.modal{width:100%;max-width:720px;background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(60,32,18,.4)}
+.modal-bg{position:fixed;inset:0;background:rgba(1,30,60,.42);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.modal{width:100%;max-width:720px;background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(1,30,60,.4)}
 .modal.wide{max-width:920px}
 .modal .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
 .modal .mh h3{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em}
@@ -145,21 +147,21 @@ tbody tr:hover{background:#FEF8F8}
 .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
 .items-tbl td,.items-tbl th{padding:6px}
 .items-tbl input,.items-tbl select{padding:6px 8px}
-.summary{background:#FDF6F5;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.summary{background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .summary .ln{display:flex;justify-content:space-between;padding:2px 0}
 .summary .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:700}
-.msg-box{white-space:pre-wrap;background:#FDF6F5;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
+.msg-box{white-space:pre-wrap;background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
 
 /* ---------- auth / setup ---------- */
 .center{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth{width:100%;max-width:400px}
 .auth .brand{justify-content:center;padding:0 0 20px}
-.center{background:radial-gradient(circle at 85% -10%,rgba(246,184,178,.6) 0,transparent 42%),radial-gradient(circle at 0% 110%,rgba(163,219,161,.25) 0,transparent 40%),var(--bg)}
+.center{background:radial-gradient(circle at 85% -10%,rgba(0,151,136,.18) 0,transparent 42%),radial-gradient(circle at 0% 110%,rgba(254,111,32,.14) 0,transparent 40%),var(--bg)}
 .auth.card{border-radius:24px;padding:28px}
-.tabs2{display:flex;background:#F6EAE8;border-radius:10px;padding:3px;margin-bottom:14px}
+.tabs2{display:flex;background:#ECEDE4;border-radius:10px;padding:3px;margin-bottom:14px}
 .tabs2 button{flex:1;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
 .tabs2 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.note{font-size:12.5px;color:var(--muted);background:#FDF6F5;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.note{font-size:12.5px;color:var(--muted);background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .err{color:var(--bad);font-size:13px;min-height:18px}
 
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
@@ -339,7 +341,7 @@ const counts = o => !['batal','retur'].includes(o.status);
 
 /* ---------------- boot ---------------- */
 document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
-document.querySelectorAll('.brand .logo').forEach(e=>e.innerHTML=`<img src="${e.closest('.auth')?'logo':'logo-mark'}.webp" alt="">`);
+document.querySelectorAll('.brand .logo').forEach(e=>e.innerHTML=`<img src="${e.closest('.side')?'logo-white':'logo'}.webp" alt="Veneta Store">`);
 document.title = APP_NAME + ' · Admin';
 
 function getApiUrl(){
@@ -860,7 +862,7 @@ function openOrderActions(id){
           <button class="btn sm primary" id="qSave">Update</button>
         </div>
       </div>
-      <div class="card pad" style="margin-bottom:14px;background:#FDF6F5">
+      <div class="card pad" style="margin-bottom:14px;background:#FAFAF2">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <b>Link tagihan &amp; QRIS</b>
           <div class="row">
@@ -1198,8 +1200,8 @@ function buildTemplateXlsx(){
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>
-<fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF4A2C17"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF4A2C17"/><name val="Arial"/></font></fonts>
-<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4A2C17"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6B8B2"/></patternFill></fill></fills>
+<fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF013A71"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF013A71"/><name val="Arial"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF013A71"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFE6F20"/></patternFill></fill></fills>
 <borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="6"><xf fontId="0" fillId="0" borderId="0"/><xf fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="2" fillId="3" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf fontId="3" fillId="0" borderId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   return zipStore([
@@ -1514,7 +1516,7 @@ function renderStore(){
       <b>Tampilan toko</b>
       <div><label>Tagline / slogan</label><input id="so_tag" value="${esc(st.tagline||'')}" placeholder="mis. Fashion kekinian, harga bersahabat"></div>
       <div class="grid g2">
-        <div><label>Warna utama</label><input type="color" id="so_color" value="${esc(st.accent_color && !['#0f6b5c','#f26b1d'].includes(st.accent_color.toLowerCase()) ? st.accent_color : '#A97C50')}" style="height:40px;padding:4px"></div>
+        <div><label>Warna utama</label><input type="color" id="so_color" value="${esc(st.accent_color && !['#0f6b5c','#f26b1d','#a97c50'].includes(st.accent_color.toLowerCase()) ? st.accent_color : '#FE6F20')}" style="height:40px;padding:4px"></div>
         <div><label>No. WA admin (untuk tombol chat)</label><input id="so_phone" value="${esc(st.store_phone||'')}" inputmode="tel"></div>
       </div>
       <div><label>Banner (opsional)</label>
