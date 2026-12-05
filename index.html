@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marmelada</title>
 <meta name="theme-color" content="#013A71">
+<script>try{var t=localStorage.getItem('vs_theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
@@ -19,11 +20,24 @@
   --accent:#FE6F20; --orange-ink:#009788; --peel:#E5ECF4; --leaf:#E8EEF5;
   --gold:#FE6F20;
   --muted:#5E646C; --line:#DFE0D3;
+  --btn:#013A71; --btn-2:#0B4F92; --head-bg:rgba(245,245,219,.92); --sk1:#E6E7DA; --sk2:#F0F0E4;
+  --foot-bg:#013A71; --foot-ink:#C9D7E8;
   --accent-2:color-mix(in srgb,var(--accent) 12%,#fff);
   --good:#00776B; --good-2:#DCF1EE; --warn:#A54A0C; --warn-2:#FFEBDD; --bad:#B42318; --bad-2:#FDECEA;
   --r:20px; --shadow:0 1px 2px rgba(1,58,113,.05),0 12px 32px -14px rgba(1,58,113,.2);
   --display:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --ink:#EEF0E2; --ink-2:#FFFFFF; --text:#D6DAD0; --paper:#0A1626; --white:#12233A;
+  --rose-2:#182C45; --mint-2:#0F3A39; --peel:#16304D; --leaf:#16304D;
+  --muted:#A2ABB6; --line:#243B56;
+  --good:#5ED3C4; --good-2:#0F3A39; --warn:#FFB27E; --warn-2:#3A2412; --bad:#FF8F86; --bad-2:#3B1719;
+  --btn:#1F64AD; --btn-2:#2B75C4; --head-bg:rgba(10,22,38,.9); --sk1:#14263D; --sk2:#1B314C;
+  --foot-bg:#06101D; --foot-ink:#A9B7C8;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
@@ -36,11 +50,20 @@ a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* header */
-header{position:sticky;top:0;z-index:30;background:rgba(245,245,219,.92);backdrop-filter:saturate(1.3) blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:30;background:var(--head-bg);backdrop-filter:saturate(1.3) blur(12px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;height:68px}
 .logo{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;color:var(--ink);min-width:0}
 .logo .mark{height:40px;flex:none;display:block}
 .logo .mark img{height:100%;width:auto}
+.lg-d{display:none!important}
+[data-theme=dark] .lg-l{display:none!important}
+[data-theme=dark] .lg-d{display:block!important}
+[data-theme=dark] .hero{box-shadow:inset 0 0 0 1px var(--line)}
+.icon-btn.theme-btn{padding:0;width:42px;justify-content:center}
+.icon-btn.theme-btn svg{width:20px;height:20px;flex:none}
+.theme-btn .moon{display:none}
+[data-theme=dark] .theme-btn .sun{display:none}
+[data-theme=dark] .theme-btn .moon{display:block}
 .logo .mark + span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .logo span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbtn{margin-left:auto;display:flex;gap:8px}
@@ -80,7 +103,7 @@ header .wrap{display:flex;align-items:center;gap:12px;height:68px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-bottom:8px}
 .chips::-webkit-scrollbar{display:none}
 .chip{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on{background:var(--btn);color:#fff;border-color:var(--btn)}
 .etalase{margin:8px 0 8px}
 .et-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 2px;padding-top:18px;border-top:1px solid var(--line)}
 .etalase:first-child .et-head{border-top:0;padding-top:0}
@@ -94,8 +117,8 @@ header .wrap{display:flex;align-items:center;gap:12px;height:68px}
 .pimg{aspect-ratio:4/5;background:var(--rose-2);position:relative;overflow:hidden;border-radius:var(--r)}
 .pimg img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .pcard:hover .pimg img{transform:scale(1.035)}
-.pimg .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:52px;font-weight:800;color:var(--navy);opacity:.18}
-.soldout{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}
+.pimg .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:52px;font-weight:800;color:var(--ink);opacity:.18}
+.soldout{position:absolute;top:12px;left:12px;background:var(--btn);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}
 .lowstock{position:absolute;top:12px;left:12px;background:var(--orange);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}
 .pbody{padding:12px 4px 0}
 .pcat{font-size:13px;color:var(--muted);font-weight:500}
@@ -103,14 +126,14 @@ header .wrap{display:flex;align-items:center;gap:12px;height:68px}
 .pname{font-weight:600;font-size:15.5px;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 .price{font-family:var(--sans);font-weight:700;font-size:17px;letter-spacing:0;color:var(--ink);font-variant-numeric:tabular-nums}
 .empty{padding:56px 20px;text-align:center;color:var(--muted)}
-.skel{background:linear-gradient(90deg,#E6E7DA 0%,#F0F0E4 50%,#E6E7DA 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);aspect-ratio:4/5}
+.skel{background:linear-gradient(90deg,var(--sk1) 0%,var(--sk2) 50%,var(--sk1) 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);aspect-ratio:4/5}
 @keyframes sk{to{background-position:-200% 0}}
 
 /* buttons/forms */
 .btn{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:12px 22px;font-weight:600;letter-spacing:.01em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.2}
 .btn:hover{border-color:#B0B3B8}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:var(--ink-2)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.primary:hover{background:var(--btn-2);border-color:var(--btn-2)}
 .btn.orange{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700;box-shadow:0 8px 20px -10px rgba(254,111,32,.7)}
 .btn.orange:hover{background:#EA5E12;border-color:#EA5E12}
 .btn.ghost-light{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
@@ -146,12 +169,12 @@ label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:0
 .pd .info{padding:40px 36px;display:flex;flex-direction:column}
 .pd h2{margin:6px 0 10px;font-family:var(--display);font-weight:800;font-size:31px;line-height:1.1;letter-spacing:-.03em}
 .pd .price{font-size:26px;margin-bottom:16px}
-.desc{white-space:pre-wrap;color:#333333;font-size:15.5px;margin-bottom:22px;flex:1;line-height:1.65}
+.desc{white-space:pre-wrap;color:var(--text);font-size:15.5px;margin-bottom:22px;flex:1;line-height:1.65}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--white)}
 .qty button{width:42px;height:42px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink)}
 .qty button:hover{background:var(--leaf)}
 .qty span{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.modal .x{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.92);z-index:2}
+.modal .x{position:absolute;top:14px;right:14px;background:var(--white);z-index:2}
 
 .citem{display:grid;grid-template-columns:68px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
 .citem .pimg{width:68px;height:84px;aspect-ratio:auto;border-radius:12px}
@@ -197,18 +220,31 @@ label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:0
 .total-big{font-family:var(--sans);font-size:40px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.05;font-variant-numeric:tabular-nums}
 .qris{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;max-width:340px;margin:18px auto;box-shadow:var(--shadow)}
 .qris img{width:100%;border-radius:10px}
-.howto{margin:10px 0 0;padding-left:22px;color:#333333;font-size:15px}
+.howto{margin:10px 0 0;padding-left:22px;color:var(--text);font-size:15px}
 .howto li{margin:4px 0}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:15px}
 .kv div:nth-child(odd){color:var(--muted)}
 .mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
 
-#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--btn);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 30px -8px rgba(1,58,113,.35);padding:13px 20px}
-footer{border-top:1px solid var(--line);padding:30px 0 96px;color:var(--muted);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-footer a{color:var(--ink);font-weight:600}
+footer.site-foot{margin-top:56px;background:var(--foot-bg);color:var(--foot-ink);font-size:14.5px;line-height:1.6;border-top:4px solid var(--orange)}
+.ft-grid{display:grid;grid-template-columns:1.3fr 1.4fr 1.1fr .9fr .9fr;gap:32px;padding:48px 0 36px}
+.ft-brand .ft-logo{height:40px;width:auto;margin-bottom:14px}
+.ft-brand .ft-name{color:#fff;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.ft-brand p{margin:6px 0 0;max-width:30ch}
+.site-foot h4{margin:2px 0 12px;color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em}
+.site-foot address{font-style:normal}
+.ft-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.ft-list a,.ft-list span{display:inline-flex;align-items:center;gap:9px;color:var(--foot-ink);text-decoration:none;word-break:break-word}
+.ft-list a:hover{color:#fff}
+.ft-list a:hover svg{color:var(--orange)}
+.ft-list svg{width:17px;height:17px;flex:none;color:#7FB3E3}
+.ft-list .off{opacity:.55}
+.ft-bottom{border-top:1px solid rgba(255,255,255,.12);padding:18px 0 96px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+@media (max-width:980px){.ft-grid{grid-template-columns:1fr 1fr}.ft-brand,.ft-addr{grid-column:1/-1}}
+@media (max-width:520px){.ft-grid{grid-template-columns:1fr;gap:26px;padding-top:36px}}
 .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:99px;animation:rot .7s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 
@@ -254,6 +290,7 @@ footer a{color:var(--ink);font-weight:600}
   <div class="wrap">
     <a class="logo" href="./" id="homeLink"><span class="mark" id="logoMark"></span><span id="storeName">Marmelada</span></a>
     <div class="hbtn">
+      <button class="icon-btn theme-btn" id="themeBtn" aria-label="Ganti mode terang/gelap" title="Mode terang/gelap"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       <button class="icon-btn" id="trackBtn" aria-label="Lacak pesanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span class="lbl">Lacak pesanan</span></button>
       <button class="icon-btn" id="cartBtn" aria-label="Keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg><span class="lbl">Keranjang</span><span class="count hidden" id="cartCount">0</span></button>
     </div>
@@ -261,7 +298,7 @@ footer a{color:var(--ink);font-weight:600}
 </header>
 
 <main class="wrap" id="view"></main>
-<footer><div class="wrap" id="foot"></div></footer>
+<footer class="site-foot"><div class="wrap" id="foot"></div></footer>
 <a class="btn wa fab hidden" id="waFab" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Chat admin</a>
 <div id="layer"></div>
 <div id="toast"></div>
@@ -315,13 +352,55 @@ const ui = { q:'', cat:'' };
 
 /* logo Veneta Store */
 const medal = () => `<div class="medal"><img src="icon-white.webp" alt=""></div>`;
-$('#logoMark').innerHTML = `<img src="logo.webp" alt="Veneta Store">`;
+$('#logoMark').innerHTML = `<img class="lg-l" src="logo.webp" alt="Veneta Store"><img class="lg-d" src="logo-white.webp" alt="Veneta Store">`;
+/* mode terang / gelap */
+function applyMode(m){ document.documentElement.dataset.theme = m; try{ localStorage.setItem('vs_theme', m); }catch(e){} const mc=document.querySelector('meta[name=theme-color]'); if(mc) mc.content = m==='dark' ? '#0A1626' : '#013A71'; }
+$('#themeBtn').onclick = () => applyMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+if (document.documentElement.dataset.theme === 'dark') applyMode('dark');
+
+/* footer */
+const FOOT_DEFAULT = {
+  address: 'Jl. Raya Sesetan, Gg. Pakuksari 1 No. 3\nDesa/Kelurahan Sesetan, Kec. Denpasar Selatan\nKota Denpasar, Provinsi Bali\nKode Pos 80223',
+  wa: '081339800335', email: 'amertakarsainovasi@gmail.com', instagram: '', tiktok: '', shopee: '', tokopedia: '',
+};
+const IC = {
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 1.8 2.6 4.2 4.6 4.6l1.2-1.2 1.9.8"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg>',
+};
+const socialUrl = (kind, v) => {
+  v = String(v||'').trim(); if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  const h = v.replace(/^@/, '');
+  return ({ instagram:'https://instagram.com/'+h, tiktok:'https://www.tiktok.com/@'+h, shopee:'https://shopee.co.id/'+h, tokopedia:'https://www.tokopedia.com/'+h })[kind] || '';
+};
+function renderFooter(st){
+  const f = Object.assign({}, FOOT_DEFAULT);
+  Object.entries(st.footer || {}).forEach(([k,v]) => { if (v) f[k] = v; });
+  const item = (kind, label, icon) => { const u = socialUrl(kind, f[kind]);
+    return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${icon}${label}</a></li>` : `<li><span class="off" title="Link belum diatur">${icon}${label}</span></li>`; };
+  $('#foot').innerHTML = `
+    <div class="ft-grid">
+      <div class="ft-brand"><img class="ft-logo" src="logo-white.webp" alt="Veneta Store"><div class="ft-name">${esc(st.name)}</div>${st.tagline?`<p>${esc(st.tagline)}</p>`:''}</div>
+      <div class="ft-addr"><h4>Alamat</h4><ul class="ft-list"><li><span>${IC.pin}<address>${esc(f.address).replace(/\n/g,'<br>')}</address></span></li></ul></div>
+      <div><h4>Kontak</h4><ul class="ft-list">
+        <li><a href="${waLink(f.wa, 'Halo ' + st.name + ', ')}" target="_blank" rel="noopener">${IC.wa}WhatsApp ${esc(f.wa)}</a></li>
+        <li><a href="mailto:${esc(f.email)}">${IC.mail}${esc(f.email)}</a></li></ul></div>
+      <div><h4>Media sosial</h4><ul class="ft-list">${item('instagram','Instagram',IC.cam)}${item('tiktok','TikTok',IC.note)}</ul></div>
+      <div><h4>Belanja juga di</h4><ul class="ft-list">${item('shopee','Shopee',IC.bag)}${item('tokopedia','Tokopedia',IC.shop)}</ul></div>
+    </div>
+    <div class="ft-bottom"><span>© ${new Date().getFullYear()} ${esc(st.name)}. Semua hak dilindungi.</span><span>Pembayaran aman dengan QRIS</span></div>`;
+}
 function setTheme(st){
   const acc = (st.accent||'').toLowerCase();
   if (acc && !['#0f6b5c','#f26b1d','#a97c50','#fe6f20'].includes(acc)) document.documentElement.style.setProperty('--accent', st.accent);
   document.title = st.name + (st.tagline ? ' · ' + st.tagline : '');
   $('#storeName').textContent = st.name;
-  $('#foot').innerHTML = `<span>© ${new Date().getFullYear()} ${esc(st.name)}</span>${st.phone?`<a href="${waLink(st.phone,'Halo '+st.name+', ')}" target="_blank" rel="noopener">WhatsApp ${esc(st.phone)}</a>`:''}`;
+  renderFooter(st);
   if (st.phone){ const f=$('#waFab'); f.href = waLink(st.phone, 'Halo ' + st.name + ', saya mau tanya produk.'); f.classList.remove('hidden'); }
 }
 

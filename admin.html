@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marmelada Admin</title>
+<script>try{var t=localStorage.getItem('vs_theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
@@ -20,14 +21,26 @@
   --bad:#B42318; --bad-2:#FDECEA; --good:#00776B; --good-2:#DCF1EE;
   --info:#013A71; --info-2:#E5ECF4; --radius:16px;
   --shadow:0 1px 2px rgba(1,58,113,.05);
+  --btn:#013A71; --link:#013A71; --field:#fff; --th:#F3F4EA; --soft:#FAFAF2; --soft-2:#ECEDE4; --muted-ink:#4F555C;
+  --violet-2:#efe9fb; --violet:#6d28d9; --sky-2:#e6f3fb; --sky:#0369a1;
+  color-scheme:light;
   --display:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#0A1626; --panel:#12233A; --ink:#EEF0E2; --text:#D6DAD0; --muted:#A2ABB6; --line:#243B56;
+  --accent:#1F64AD; --accent-2:#16304D; --peel:#3A2412; --warn:#FFB27E; --warn-2:#3A2412;
+  --bad:#FF8F86; --bad-2:#3B1719; --good:#5ED3C4; --good-2:#0F3A39; --info:#9CC6F2; --info-2:#16304D;
+  --btn:#1F64AD; --link:#8FC1F2; --field:#0E1D31; --th:#0F2035; --soft:#0F2035; --soft-2:#1A2F48; --muted-ink:#B9C1CA;
+  --violet-2:#2A1F4A; --violet:#C4B1FF; --sky-2:#0E2D45; --sky:#8FD0F5;
+  --shadow:0 1px 2px rgba(0,0,0,.35);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--accent)}
+a{color:var(--link)}
 .hidden{display:none!important}
 
 /* ---------- layout ---------- */
@@ -36,6 +49,13 @@ a{color:var(--accent)}
 .brand{display:flex;align-items:center;gap:12px;color:#fff;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;padding:2px 6px 22px}
 .brand .logo{height:38px;display:block;flex:none}
 .brand .logo img{height:100%;width:auto;display:block}
+.lg-d{display:none!important}
+[data-theme=dark] .lg-l{display:none!important}
+[data-theme=dark] .lg-d{display:block!important}
+.side .foot .mode-btn,.mode-btn{display:inline-flex;text-decoration:none;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:12.5px;margin-bottom:10px}
+.side .foot .mode-btn:hover,.mode-btn:hover{background:rgba(255,255,255,.12)}
+.mode-btn svg{width:16px;height:16px}
+.auth .mode-btn{position:fixed;top:16px;right:16px;width:auto;background:var(--panel);color:var(--ink);border-color:var(--line)}
 .brand .logo + .app-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .auth .brand{color:var(--ink);font-size:26px;flex-direction:column;gap:10px}
 .auth .brand .logo{height:56px}
@@ -56,8 +76,8 @@ main{padding:30px 36px 90px;max-width:1240px;width:100%;min-width:0}
 /* ---------- components ---------- */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .pad{padding:16px}
-.btn{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+input[type=checkbox],input[type=radio]{accent-color:var(--btn)}
 .btn:hover{border-color:#B0B3B8}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:#0B4F92}
@@ -66,7 +86,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .btn.sm{padding:6px 12px;font-size:12.5px}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn:disabled{opacity:.55;cursor:default}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff;outline:none}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--field);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
 textarea{min-height:70px;resize:vertical}
 label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
@@ -78,7 +98,7 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 .stat{padding:18px 20px}
 .stat .k{color:var(--muted);font-size:13px;font-weight:600}
 .stat .v{font-family:var(--sans);font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:6px;line-height:1.1;font-variant-numeric:tabular-nums}
-.grid.g4>.stat:nth-child(2){background:var(--ink);border-color:var(--ink);color:#fff}
+.grid.g4>.stat:nth-child(2){background:var(--btn);border-color:var(--btn);color:#fff}
 .grid.g4>.stat:nth-child(2) .k,.grid.g4>.stat:nth-child(2) .s{color:#C9D7E8}
 .grid.g4>.stat:nth-child(2) .pos{color:#FFB07F}
 .stat .s{color:var(--muted);font-size:12px;margin-top:2px}
@@ -88,9 +108,9 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-b
 
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12.5px;color:var(--muted);font-weight:600;background:#F3F4EA;position:sticky;top:0}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--th);position:sticky;top:0}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#FAFAF2}
+tbody tr:hover{background:var(--soft)}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl-wrap{overflow:auto}
 .muted{color:var(--muted)}
@@ -100,11 +120,11 @@ tbody tr:hover{background:#FAFAF2}
 
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
 .st-baru{background:var(--info-2);color:var(--info)}
-.st-dibayar{background:#efe9fb;color:#6d28d9}
+.st-dibayar{background:var(--violet-2);color:var(--violet)}
 .st-diproses{background:var(--warn-2);color:var(--warn)}
-.st-dikirim{background:#e6f3fb;color:#0369a1}
+.st-dikirim{background:var(--sky-2);color:var(--sky)}
 .st-selesai{background:var(--good-2);color:var(--good)}
-.st-batal{background:#ECEDE4;color:#4F555C}
+.st-batal{background:var(--soft-2);color:var(--muted-ink)}
 .st-retur{background:var(--bad-2);color:var(--bad)}
 .stk-tersedia{background:var(--good-2);color:var(--good)}
 .stk-terbatas{background:var(--warn-2);color:var(--warn)}
@@ -112,8 +132,8 @@ tbody tr:hover{background:#FAFAF2}
 .pos{color:var(--good)} .neg{color:var(--bad)}
 
 .status-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.status-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;font-weight:600}
-.status-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.status-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;font-weight:600}
+.status-tabs button.on{background:var(--btn);color:#fff;border-color:var(--btn)}
 .status-tabs .c{opacity:.6;margin-left:4px}
 
 .bar-list .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -123,13 +143,13 @@ tbody tr:hover{background:#FAFAF2}
 .bar>i{display:block;height:100%;background:var(--teal);border-radius:6px}
 
 /* ---------- pembayaran / toko ---------- */
-.pay-belum{background:#ECEDE4;color:#4F555C}
+.pay-belum{background:var(--soft-2);color:var(--muted-ink)}
 .pay-menunggu{background:var(--warn-2);color:var(--warn)}
 .pay-lunas{background:var(--good-2);color:var(--good)}
 .badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 6px;border-radius:99px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;margin-left:auto}
-.alert{border:1px solid #F6CFA8;background:var(--warn-2);color:#7a4a06;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alert{border:1px solid var(--line);background:var(--warn-2);color:var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .thumb-up{display:flex;gap:12px;align-items:center}
-.thumb-up img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#FAFAF2}
+.thumb-up img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
 .qris-prev{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
 .link-box{display:flex;gap:8px}
 .link-box input{font-family:ui-monospace,monospace;font-size:12.5px}
@@ -138,7 +158,7 @@ tbody tr:hover{background:#FAFAF2}
 
 /* ---------- modal ---------- */
 .modal-bg{position:fixed;inset:0;background:rgba(1,30,60,.42);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
-.modal{width:100%;max-width:720px;background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(1,30,60,.4)}
+.modal{width:100%;max-width:720px;background:var(--panel);border-radius:22px;box-shadow:0 30px 80px -20px rgba(1,30,60,.4)}
 .modal.wide{max-width:920px}
 .modal .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
 .modal .mh h3{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em}
@@ -147,10 +167,10 @@ tbody tr:hover{background:#FAFAF2}
 .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
 .items-tbl td,.items-tbl th{padding:6px}
 .items-tbl input,.items-tbl select{padding:6px 8px}
-.summary{background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.summary{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .summary .ln{display:flex;justify-content:space-between;padding:2px 0}
 .summary .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:700}
-.msg-box{white-space:pre-wrap;background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
+.msg-box{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
 
 /* ---------- auth / setup ---------- */
 .center{min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -158,13 +178,13 @@ tbody tr:hover{background:#FAFAF2}
 .auth .brand{justify-content:center;padding:0 0 20px}
 .center{background:radial-gradient(circle at 85% -10%,rgba(0,151,136,.18) 0,transparent 42%),radial-gradient(circle at 0% 110%,rgba(254,111,32,.14) 0,transparent 40%),var(--bg)}
 .auth.card{border-radius:24px;padding:28px}
-.tabs2{display:flex;background:#ECEDE4;border-radius:10px;padding:3px;margin-bottom:14px}
+.tabs2{display:flex;background:var(--soft-2);border-radius:10px;padding:3px;margin-bottom:14px}
 .tabs2 button{flex:1;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
-.tabs2 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.note{font-size:12.5px;color:var(--muted);background:#FAFAF2;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tabs2 button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.note{font-size:12.5px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .err{color:var(--bad);font-size:13px;min-height:18px}
 
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--btn);color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.2s}
 #toast.show{opacity:1}
 .loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--gold);z-index:100;animation:ld 1s infinite linear;transform-origin:left}
 @keyframes ld{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
@@ -213,7 +233,7 @@ tbody tr:hover{background:#FAFAF2}
 
 <!-- ============ LOGIN ============ -->
 <section id="authView" class="center hidden">
-  <div class="card pad auth">
+  <div class="card pad auth"><button class="mode-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="mode-lbl">Mode gelap</span></button>
     <div class="brand"><span class="logo"></span><span class="app-name">Marmelada</span></div>
     <form id="authForm" class="grid">
       <div><label>Password akses</label><input type="password" id="authPass" required minlength="6" autocomplete="current-password"></div>
@@ -238,7 +258,7 @@ tbody tr:hover{background:#FAFAF2}
     <button class="nav-btn" data-page="store"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg></span>Toko Online</button>
     <button class="nav-btn" data-page="reports"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Laporan</button>
     <button class="nav-btn" data-page="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Pengaturan</button>
-    <div class="foot"><div id="userEmail" style="word-break:break-all"></div><button id="refreshBtn">Muat ulang</button> · <button id="logoutBtn">Keluar</button></div>
+    <div class="foot"><button class="mode-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="mode-lbl">Mode gelap</span></button><div id="userEmail" style="word-break:break-all"></div><button id="refreshBtn">Muat ulang</button> · <button id="logoutBtn">Keluar</button></div>
   </aside>
   <main id="page"></main>
 </div>
@@ -341,7 +361,11 @@ const counts = o => !['batal','retur'].includes(o.status);
 
 /* ---------------- boot ---------------- */
 document.querySelectorAll('.app-name').forEach(e=>e.textContent=APP_NAME);
-document.querySelectorAll('.brand .logo').forEach(e=>e.innerHTML=`<img src="${e.closest('.side')?'logo-white':'logo'}.webp" alt="Veneta Store">`);
+const FOOT_DEFAULT = { address:'Jl. Raya Sesetan, Gg. Pakuksari 1 No. 3\nDesa/Kelurahan Sesetan, Kec. Denpasar Selatan\nKota Denpasar, Provinsi Bali\nKode Pos 80223', wa:'081339800335', email:'amertakarsainovasi@gmail.com' };
+document.querySelectorAll('.brand .logo').forEach(e=>e.innerHTML = e.closest('.side') ? `<img src="logo-white.webp" alt="Veneta Store">` : `<img class="lg-l" src="logo.webp" alt="Veneta Store"><img class="lg-d" src="logo-white.webp" alt="Veneta Store">`);
+function applyMode(m){ document.documentElement.dataset.theme = m; try{ localStorage.setItem('vs_theme', m); }catch(e){} document.querySelectorAll('.mode-lbl').forEach(x=>x.textContent = m==='dark' ? 'Mode terang' : 'Mode gelap'); }
+document.addEventListener('click', e => { if (e.target.closest('.mode-btn')) applyMode(document.documentElement.dataset.theme==='dark' ? 'light' : 'dark'); });
+applyMode(document.documentElement.dataset.theme || 'light');
 document.title = APP_NAME + ' · Admin';
 
 function getApiUrl(){
@@ -548,7 +572,7 @@ function alertsHtml(){
     <button class="btn sm" onclick="ui.orderStatus='semua';ui.orderQ='';ui.payFilter='menunggu';go('orders')">Lihat</button></div>`;
   if (ongkir.length) out += `<div class="alert">🚚 <b>${ongkir.length} pesanan dari toko menunggu ongkir</b> — isi ongkir lalu kirim link tagihan ke pelanggan.
     <button class="btn sm" onclick="ui.orderStatus='baru';ui.payFilter='';go('orders')">Lihat</button></div>`;
-  if (webNew.length) out += `<div class="alert" style="background:var(--info-2);border-color:#c7d5f7;color:#1e3a8a">🛒 <b>${webNew.length} pesanan baru dari toko online</b> menunggu pembayaran pelanggan.</div>`;
+  if (webNew.length) out += `<div class="alert" style="background:var(--info-2);border-color:var(--line);color:var(--info)">🛒 <b>${webNew.length} pesanan baru dari toko online</b> menunggu pembayaran pelanggan.</div>`;
   return out;
 }
 function ordersTable(list){
@@ -862,7 +886,7 @@ function openOrderActions(id){
           <button class="btn sm primary" id="qSave">Update</button>
         </div>
       </div>
-      <div class="card pad" style="margin-bottom:14px;background:#FAFAF2">
+      <div class="card pad" style="margin-bottom:14px;background:var(--soft)">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <b>Link tagihan &amp; QRIS</b>
           <div class="row">
@@ -1525,6 +1549,19 @@ function renderStore(){
           ${st.banner_url?`<button class="btn sm danger" id="so_bdel">Hapus</button>`:''}<span class="small muted" id="so_bst"></span></div></div>
     </div>
     <div class="card pad grid">
+      <b>Footer toko</b>
+      <p class="small muted" style="margin:-4px 0 0">Tampil di bagian bawah semua halaman toko. Untuk media sosial dan marketplace, isi link lengkap atau username saja (mis. <code>@venetastore</code>). Yang dikosongkan tetap tampil sebagai teks tanpa link.</p>
+      <div><label>Alamat (Enter untuk baris baru)</label><textarea id="so_addr" rows="4">${esc(st.store_address||FOOT_DEFAULT.address)}</textarea></div>
+      <div class="grid g2">
+        <div><label>WhatsApp (kontak)</label><input id="so_cwa" inputmode="tel" value="${esc(st.contact_wa||FOOT_DEFAULT.wa)}"></div>
+        <div><label>Email</label><input id="so_mail" type="email" value="${esc(st.store_email||FOOT_DEFAULT.email)}"></div>
+        <div><label>Instagram</label><input id="so_ig" value="${esc(st.ig_url||'')}" placeholder="@username atau https://instagram.com/…"></div>
+        <div><label>TikTok</label><input id="so_tt" value="${esc(st.tiktok_url||'')}" placeholder="@username atau https://www.tiktok.com/@…"></div>
+        <div><label>Shopee</label><input id="so_sp" value="${esc(st.shopee_url||'')}" placeholder="nama toko atau https://shopee.co.id/…"></div>
+        <div><label>Tokopedia</label><input id="so_tp" value="${esc(st.tokopedia_url||'')}" placeholder="nama toko atau https://www.tokopedia.com/…"></div>
+      </div>
+    </div>
+    <div class="card pad grid">
       <b>Ongkos kirim</b>
       <label class="switch" style="font-weight:500;color:var(--ink)"><input type="radio" name="so_ship" value="flat" ${(st.shipping_mode||'flat')==='flat'?'checked':''}> Ongkir flat — pelanggan langsung bisa bayar</label>
       <div id="so_flatw"><label>Ongkir flat (isi 0 untuk gratis ongkir)</label><input id="so_flat" inputmode="numeric" value="${Number(st.flat_shipping)||0}"></div>
@@ -1549,6 +1586,8 @@ function renderStore(){
     accent_color:$('#so_color').value, store_phone:$('#so_phone').value.trim()||null,
     shipping_mode:document.querySelector('input[name=so_ship]:checked').value, flat_shipping:num($('#so_flat').value),
     shipping_note:$('#so_snote').value.trim()||null,
+    store_address:$('#so_addr').value.trim()||null, contact_wa:$('#so_cwa').value.trim()||null, store_email:$('#so_mail').value.trim()||null,
+    ig_url:$('#so_ig').value.trim()||null, tiktok_url:$('#so_tt').value.trim()||null, shopee_url:$('#so_sp').value.trim()||null, tokopedia_url:$('#so_tp').value.trim()||null,
   });
   const saveSt = async (patch, msg) => {
     busy(true);
