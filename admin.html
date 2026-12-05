@@ -262,7 +262,7 @@ let apiUrl = null, pw = null, user = null;
 const S = { settings:null, suppliers:[], products:[], customers:[], orders:[] };
 let currentPage = 'dashboard';
 const ui = { orderStatus:'semua', orderQ:'', orderMonth:'', productQ:'', productSup:'', custQ:'', supQ:'',
-             repFrom:'', repTo:'', dashPeriod:'month', payFilter:'', srcFilter:'' };
+             repFrom:'', repTo:'', dashPeriod:'month', payFilter:'', srcFilter:'', productCat:'' };
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -916,14 +916,17 @@ function renderProducts(){
   const q = ui.productQ.toLowerCase();
   const list = S.products.filter(p =>
     (!ui.productSup || p.supplier_id===ui.productSup) &&
+    (!ui.productCat || (p.category||'')===ui.productCat) &&
     (!q || [p.name,p.sku,p.category].join(' ').toLowerCase().includes(q)));
+  const cats = [...new Set(S.products.map(p=>p.category).filter(Boolean))].sort();
   $('#page').innerHTML = `
   <div class="head">
     <div><h1>Produk</h1><p>${S.products.length} produk · harga modal, harga jual &amp; margin.</p></div>
-    <button class="btn primary" onclick="openProduct()">+ Produk</button>
+    <div class="row"><button class="btn" onclick="openBulk()">Upload massal</button><button class="btn primary" onclick="openProduct()">+ Produk</button></div>
   </div>
   <div class="toolbar">
-    <input class="search" id="pq" placeholder="Cari nama, SKU, kategori…" value="${esc(ui.productQ)}">
+    <input class="search" id="pq" placeholder="Cari nama, SKU, etalase…" value="${esc(ui.productQ)}">
+    <select id="pcat"><option value="">Semua etalase</option>${cats.map(c=>`<option ${ui.productCat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select id="ps"><option value="">Semua supplier</option>${S.suppliers.map(s=>`<option value="${s.id}" ${ui.productSup===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   </div>
   <div class="card">${!list.length?`<div class="empty">Belum ada produk. Tambahkan supplier dulu, lalu produk yang ingin Anda jual.</div>`:`
@@ -942,6 +945,7 @@ function renderProducts(){
   </div>`;
   const pq = $('#pq'); pq.oninput = e => { ui.productQ = e.target.value; clearTimeout(pq._t); pq._t=setTimeout(()=>{renderProducts(); const n=$('#pq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},250); };
   $('#ps').onchange = e => { ui.productSup = e.target.value; renderProducts(); };
+  $('#pcat').onchange = e => { ui.productCat = e.target.value; renderProducts(); };
 }
 function openProduct(id){
   const p = id ? S.products.find(x=>x.id===id) : {name:'',sku:'',category:'',supplier_id:ui.productSup||'',cost_price:0,sell_price:0,weight_g:0,stock_status:'tersedia',supplier_link:'',image_url:'',notes:'',active:true,show_in_store:true,description:''};
@@ -951,7 +955,7 @@ function openProduct(id){
     <div class="mb grid g2">
       <div class="span2"><label>Nama produk *</label><input id="p_name" value="${esc(p.name)}"></div>
       <div><label>Supplier</label><select id="p_sup"><option value="">—</option>${S.suppliers.map(s=>`<option value="${s.id}" ${p.supplier_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
-      <div class="grid g2"><div><label>SKU</label><input id="p_sku" value="${esc(p.sku||'')}"></div><div><label>Kategori</label><input id="p_cat" value="${esc(p.category||'')}" list="catList"></div></div>
+      <div class="grid g2"><div><label>SKU</label><input id="p_sku" value="${esc(p.sku||'')}"></div><div><label>Etalase</label><input id="p_cat" placeholder="mis. Kopi, Bath Salt" value="${esc(p.category||'')}" list="catList"></div></div>
       <datalist id="catList">${[...new Set(S.products.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
       <div><label>Harga modal (dari supplier)</label><input id="p_cost" inputmode="numeric" value="${Number(p.cost_price)||''}"></div>
       <div><label>Harga jual</label><div class="row" style="flex-wrap:nowrap"><input id="p_sell" inputmode="numeric" value="${Number(p.sell_price)||''}">
@@ -995,6 +999,310 @@ function openProduct(id){
     await saveRow('products', id, rec);
   };
   if (id) $('#p_del').onclick = () => delRow('products', id, 'Hapus produk ini? Riwayat pesanan tetap tersimpan.');
+}
+
+/* =====================================================================
+   UPLOAD MASSAL PRODUK & ETALASE
+   ===================================================================== */
+const BULK_COLS = [
+  ['sku',           ['sku','kode','kodeproduk']],
+  ['name',          ['namaproduk','nama','produk','name']],
+  ['category',      ['etalase','kategori','category']],
+  ['supplier',      ['supplier','pemasok']],
+  ['cost_price',    ['hargamodal','modal','hpp','costprice']],
+  ['sell_price',    ['hargajual','harga','sellprice','price']],
+  ['weight_g',      ['beratgram','berat','weight']],
+  ['stock_status',  ['stok','status','stokstatus','stock']],
+  ['description',   ['deskripsi','description','keterangan']],
+  ['image_url',     ['urlfoto','foto','gambar','image','imageurl']],
+  ['supplier_link', ['linksupplier','link']],
+  ['active',        ['aktif','active']],
+  ['show_in_store', ['tampildietalase','tampilditoko','tampil','showinstore']],
+  ['notes',         ['catataninternal','catatan','notes']],
+];
+const normKey = s => String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+function parseIDR(v){
+  if (typeof v === 'number') return v;
+  let s = String(v||'').trim().replace(/rp\.?/i,'').replace(/\s/g,'');
+  if (!s) return null;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g,'').replace(',','.');
+  else if (/^\d+,\d{1,2}$/.test(s)) s = s.replace(',','.');
+  else s = s.replace(/,/g,'');
+  const n = parseFloat(s); return isNaN(n) ? NaN : n;
+}
+const yesNo = v => { const s = String(v??'').trim().toLowerCase(); if (!s) return undefined; return !['tidak','no','n','0','false','x','nonaktif','sembunyi'].includes(s); };
+
+/* --- pembaca CSV (pemisah koma / titik koma / tab otomatis) --- */
+function parseCSV(text){
+  text = text.replace(/^﻿/,'');
+  const first = text.split(/\r?\n/)[0] || '';
+  const delim = [';',',','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[]; let row=[], cell='', q=false;
+  for (let i=0;i<text.length;i++){
+    const c=text[i];
+    if (q){ if (c==='"'){ if (text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if (c==='"') q=true;
+    else if (c===delim){ row.push(cell); cell=''; }
+    else if (c==='\n'||c==='\r'){ if (c==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=c;
+  }
+  if (cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+
+/* --- pembaca XLSX ringan (tanpa library luar) --- */
+async function readXlsx(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1; for (let i = buf.byteLength-22; i >= Math.max(0, buf.byteLength-66000); i--) if (dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  if (eocd < 0) throw new Error('File Excel tidak valid');
+  const count = dv.getUint16(eocd+10,true); let p = dv.getUint32(eocd+16,true);
+  const dec = new TextDecoder(), files = {};
+  for (let k=0;k<count;k++){
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nlen));
+    files[name]={method,csize,off}; p+=46+nlen+elen+clen;
+  }
+  async function get(name){
+    const f=files[name]; if(!f) return null;
+    const start=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true);
+    const data=u8.subarray(start,start+f.csize);
+    if (f.method===0) return dec.decode(data);
+    const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(ds).text();
+  }
+  const xml = s => new DOMParser().parseFromString(s,'application/xml');
+  // sheet pertama (atau sheet bernama "Produk")
+  const wb = xml(await get('xl/workbook.xml')), rels = xml(await get('xl/_rels/workbook.xml.rels')||'<x/>');
+  const sheets=[...wb.getElementsByTagName('sheet')];
+  const pick = sheets.find(s=>/produk/i.test(s.getAttribute('name'))) || sheets[0];
+  const rid = pick.getAttribute('r:id') || pick.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  let target = [...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid)?.getAttribute('Target') || 'worksheets/sheet1.xml';
+  target = target.replace(/^\/?xl\//,'').replace(/^\//,'');
+  const ssXml = await get('xl/sharedStrings.xml');
+  const ss = ssXml ? [...xml(ssXml).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')) : [];
+  const sh = xml(await get('xl/'+target));
+  const colIdx = ref => { const m=/^([A-Z]+)/.exec(ref); let n=0; for (const ch of m[1]) n=n*26+ch.charCodeAt(0)-64; return n-1; };
+  const out=[];
+  for (const row of sh.getElementsByTagName('row')){
+    const r=[];
+    for (const c of row.getElementsByTagName('c')){
+      const t=c.getAttribute('t'), v=c.getElementsByTagName('v')[0]?.textContent;
+      let val='';
+      if (t==='s') val=ss[+v]??''; else if (t==='inlineStr') val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+      else if (t==='b') val=v==='1'?'ya':'tidak'; else if (v!==undefined) val= t==='str'||t==='e' ? v : (isNaN(+v)?v:+v);
+      r[colIdx(c.getAttribute('r'))]=val;
+    }
+    out.push(Array.from(r,x=>x??''));
+  }
+  return out.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+
+/* --- ubah tabel menjadi baris produk + validasi --- */
+function rowsToProducts(table){
+  const hi = table.findIndex(r => r.some(c => ['namaproduk','nama'].includes(normKey(c))));
+  if (hi < 0) throw new Error('Kolom "Nama Produk" tidak ditemukan. Gunakan template dari tombol "Unduh template".');
+  const head = table[hi].map(normKey), map = {};
+  BULK_COLS.forEach(([key, aliases]) => { const i = head.findIndex(h => aliases.includes(h)); if (i >= 0) map[key] = i; });
+  const bySku = {}, byName = {};
+  S.products.forEach(p => { if (p.sku) bySku[p.sku.toLowerCase()] = p; byName[p.name.toLowerCase()] = p; });
+  const seen = new Set();
+  return table.slice(hi+1).map((r, i) => {
+    const g = k => map[k] === undefined ? '' : r[map[k]];
+    const row = {
+      _line: hi + i + 2,
+      sku: String(g('sku')).trim(), name: String(g('name')).trim(), category: String(g('category')).trim(),
+      supplier: String(g('supplier')).trim(), cost_price: parseIDR(g('cost_price')), sell_price: parseIDR(g('sell_price')),
+      weight_g: parseIDR(g('weight_g')), stock_status: String(g('stock_status')).trim().toLowerCase(),
+      description: String(g('description')).trim(), image_url: String(g('image_url')).trim(), supplier_link: String(g('supplier_link')).trim(),
+      active: yesNo(g('active')), show_in_store: yesNo(g('show_in_store')), notes: String(g('notes')).trim(),
+    };
+    const err = [];
+    if (/^contoh/i.test(row.name)) row._skip = true;
+    if (!row.name) err.push('Nama kosong');
+    const ex = (row.sku && bySku[row.sku.toLowerCase()]) || byName[row.name.toLowerCase()];
+    if (row.sell_price === null && !ex) err.push('Harga jual kosong');
+    if (Number.isNaN(row.sell_price)) err.push('Harga jual bukan angka');
+    if (Number.isNaN(row.cost_price)) err.push('Harga modal bukan angka');
+    if (row.stock_status && !['tersedia','terbatas','habis'].includes(row.stock_status)) err.push('Stok harus tersedia/terbatas/habis');
+    if (row.image_url && !/^https?:\/\//i.test(row.image_url)) err.push('URL foto harus diawali https://');
+    const key = (row.sku || row.name).toLowerCase();
+    if (key && seen.has(key)) err.push('Duplikat di file'); seen.add(key);
+    row._err = err; row._mode = ex ? 'update' : 'baru';
+    return row;
+  }).filter(r => !r._skip && (r.name || r.sku || r.sell_price));
+}
+
+/* --- penulis XLSX ringan: template dibuat langsung di browser (tanpa file terpisah) --- */
+const STARTER_PRODUCTS = [
+  ['LC-ROB-DAMPIT','Luce Coffee Java Robusta Dampit 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Java Robusta Dampit, specialty grade. Profil rasa: dark chocolate, strong nutty aroma, caramelize. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['LC-ROB-IJEN','Luce Coffee Robusta Java Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Robusta Java Ijen, specialty grade. Profil rasa: earthy, fresh nutty, chocolate, caramel. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['LC-ARA-LUWAK','Luce Coffee Arabica Luwak Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Arabica Luwak Ijen, specialty grade. Profil rasa: soft, sweet, brown sugar, fruity melon. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['MA-BS-GREEN','Marmelade Bath Salt Green Stone','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma green tea. Segar dan alami, memberikan rasa tenang serta menyegarkan tubuh. Cocok untuk me time yang menyegarkan.','','','ya','ya',''],
+  ['MA-BS-PINK','Marmelade Bath Salt Pink Sand','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma cherry blossom & rose. Lembut dan feminin, membantu merelaksasi tubuh dan pikiran.','','','ya','ya',''],
+  ['MA-BS-LEMON','Marmelade Bath Salt Lemonade','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma lemon. Citrus yang menyegarkan, memberi energi positif dan rasa ceria.','','','ya','ya',''],
+  ['MA-BS-SUNSET','Marmelade Bath Salt Sunset','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma vanilla & rose. Hangat dan menenangkan, membantu meredakan stres dan membuat tidur lebih nyenyak.','','','ya','ya',''],
+  ['MA-BS-BLUE','Marmelade Bath Salt Blue Ocean','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma lavender & vanilla. Sensasi laut yang menyegarkan dengan sentuhan vanilla yang menenangkan.','','','ya','ya',''],
+];
+const TEMPLATE_HEAD = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat (gram)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for (let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipStore(files){ // files: [[name, string]]
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  for (const [name,txt] of files){
+    const nb=enc.encode(name), data=enc.encode(txt), crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(8,0,true); lh.setUint32(14,crc,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer), nb, data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint32(16,crc,true); ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,nb.length,true); ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer), nb); off+=30+nb.length+data.length;
+  }
+  const csize=central.reduce((a,b)=>a+b.length,0), end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,csize,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buildTemplateXlsx(){
+  const x = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col = i => { let s=''; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
+  const supN = id => (S.suppliers.find(s=>s.id===id)||{}).name || '';
+  const rows = S.products.length
+    ? S.products.map(p => [p.sku||'', p.name, p.category||'', supN(p.supplier_id), p.cost_price||'', p.sell_price||'', p.weight_g||'', p.stock_status||'tersedia', p.description||'', p.image_url||'', p.supplier_link||'', p.active?'ya':'tidak', p.show_in_store!==false?'ya':'tidak', p.notes||''])
+    : STARTER_PRODUCTS;
+  const cell = (v, r, c, st) => {
+    const ref = col(c)+r, s = st ? ` s="${st}"` : '';
+    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${s}><v>${v}</v></c>`;
+    if (v === '' || v == null) return st ? `<c r="${ref}"${s}/>` : '';
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  };
+  const req = [1,5];
+  const head = `<row r="1" ht="34" customHeight="1">${TEMPLATE_HEAD.map((h,i)=>cell(h,1,i,req.includes(i)?2:1)).join('')}</row>`;
+  const body = rows.map((r,ri)=>`<row r="${ri+2}">${r.map((v,ci)=>cell(v,ri+2,ci,ci===8?3:(ci===4||ci===5?4:0))).join('')}</row>`).join('');
+  const widths=[16,40,14,22,13,13,11,16,60,30,24,11,13,24];
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>
+<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${head}${body}</sheetData>
+<dataValidations count="3"><dataValidation type="list" allowBlank="1" sqref="H2:H1000"><formula1>"tersedia,terbatas,habis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" sqref="L2:M1000"><formula1>"ya,tidak"</formula1></dataValidation><dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" error="Isi angka saja, tanpa Rp atau titik." sqref="E2:G1000"><formula1>0</formula1></dataValidation></dataValidations></worksheet>`;
+  const tips = ['Cara mengisi template produk Marmelada','',
+    '1. Isi satu baris per produk di sheet "Produk". Kolom oranye wajib: Nama Produk dan Harga Jual (untuk produk baru).',
+    '2. Etalase = kelompok produk di toko (mis. Kopi, Bath Salt). Tulis nama yang sama persis untuk produk dalam satu etalase.',
+    '3. Harga ditulis angka saja tanpa "Rp" atau titik, mis. 45000.',
+    '4. SKU dipakai untuk mencocokkan produk. Upload ulang dengan SKU yang sama akan memperbarui, bukan menggandakan.',
+    '5. Supplier yang belum ada dibuat otomatis. Kolom kosong pada produk lama tidak menghapus data.',
+    '6. Foto: isi URL Foto, atau setelah impor pakai "Foto massal" dengan nama file = SKU (mis. MA-BS-GREEN.jpg).',
+    '7. Simpan sebagai .xlsx lalu upload di Admin → Produk → Upload massal.'];
+  const sheet2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="120" customWidth="1"/></cols><sheetData>${tips.map((t,i)=>`<row r="${i+1}">${cell(t,i+1,0,i===0?5:0)}</row>`).join('')}</sheetData></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>
+<fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF13322B"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF13322B"/><name val="Arial"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF13322B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF26B1D"/></patternFill></fill></fills>
+<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="6"><xf fontId="0" fillId="0" borderId="0"/><xf fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="2" fillId="3" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf fontId="3" fillId="0" borderId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zipStore([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Produk" sheetId="1" r:id="rId1"/><sheet name="Petunjuk" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml', sheet1], ['xl/worksheets/sheet2.xml', sheet2], ['xl/styles.xml', styles],
+  ]);
+}
+function downloadTemplateXlsx(){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(buildTemplateXlsx());
+  a.download = S.products.length ? 'produk-marmelada-'+today()+'.xlsx' : 'template-produk-marmelada.xlsx';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function openBulk(){
+  modal(`
+    <div class="mh"><h3>Upload massal produk &amp; etalase</h3><button class="x" data-close>×</button></div>
+    <div class="mb">
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="card pad"><b>1. Unduh template</b><p class="small muted" style="margin:6px 0 10px">Isi satu baris per produk. Kolom <b>Etalase</b> menentukan kelompok produk di toko.</p>
+          <div class="row"><button class="btn sm primary" id="tplXlsx">${S.products.length?'Unduh produk (Excel)':'Template Excel'}</button><button class="btn sm" id="tplCsv">CSV</button></div>
+          ${S.products.length?'<p class="small muted" style="margin:8px 0 0">Berisi semua produk saat ini, bisa diedit lalu diupload ulang.</p>':''}</div>
+        <div class="card pad"><b>2. Upload file</b><p class="small muted" style="margin:6px 0 10px">Format .xlsx atau .csv. Produk dengan SKU/nama yang sama akan diperbarui.</p>
+          <label class="btn sm" style="margin:0;color:var(--ink)">Pilih file<input type="file" id="bulkFile" accept=".xlsx,.csv,text/csv" hidden></label> <span class="small muted" id="bulkName"></span></div>
+        <div class="card pad"><b>3. Foto massal (opsional)</b><p class="small muted" style="margin:6px 0 10px">Beri nama file foto sesuai SKU atau nama produk, mis. <code>BS-GREEN.jpg</code>.</p>
+          <label class="btn sm" style="margin:0;color:var(--ink)">Pilih foto<input type="file" id="bulkPhotos" accept="image/*" multiple hidden></label></div>
+      </div>
+      <div id="bulkPreview"><div class="empty">Pilih file template yang sudah diisi untuk melihat pratinjau.</div></div>
+    </div>
+    <div class="mf"><span class="small muted" id="bulkSum" style="margin-right:auto"></span><button class="btn" data-close>Tutup</button><button class="btn primary" id="bulkGo" disabled>Impor produk</button></div>`, true);
+  let rows = [];
+  $('#tplXlsx').onclick = downloadTemplateXlsx;
+  $('#tplCsv').onclick = downloadTemplateCSV;
+  $('#bulkFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    $('#bulkName').textContent = f.name;
+    try {
+      const table = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseCSV(await f.text());
+      rows = rowsToProducts(table); drawPreview();
+    } catch(err){ $('#bulkPreview').innerHTML = `<div class="alert">${esc(err.message||err)}</div>`; $('#bulkGo').disabled = true; }
+  };
+  function drawPreview(){
+    const ok = rows.filter(r=>!r._err.length), bad = rows.filter(r=>r._err.length);
+    const etalase = [...new Set(ok.map(r=>r.category).filter(Boolean))];
+    $('#bulkSum').textContent = `${ok.filter(r=>r._mode==='baru').length} baru · ${ok.filter(r=>r._mode==='update').length} diperbarui · ${bad.length} perlu diperbaiki`;
+    $('#bulkGo').disabled = !ok.length;
+    $('#bulkPreview').innerHTML = `
+      ${etalase.length?`<div class="small" style="margin-bottom:10px">Etalase: ${etalase.map(e=>`<span class="pill pay-belum" style="margin:2px">${esc(e)}</span>`).join('')}</div>`:''}
+      ${bad.length?`<div class="alert">${bad.length} baris tidak akan diimpor. Perbaiki di file lalu upload ulang, atau lanjutkan untuk mengimpor baris yang valid saja.</div>`:''}
+      <div class="tbl-wrap" style="max-height:340px;border:1px solid var(--line);border-radius:12px"><table>
+      <thead><tr><th>Baris</th><th>Produk</th><th>Etalase</th><th class="num">Modal</th><th class="num">Jual</th><th>Stok</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr>
+        <td class="muted">${r._line}</td>
+        <td style="min-width:280px"><b>${esc(r.name)}</b><div class="small muted">${esc([r.sku,r.supplier].filter(Boolean).join(' · '))}${r.image_url?' · ada foto':''}</div></td>
+        <td>${esc(r.category||'—')}</td><td class="num">${r.cost_price!=null&&!isNaN(r.cost_price)?rp(r.cost_price):'—'}</td>
+        <td class="num">${r.sell_price!=null&&!isNaN(r.sell_price)?rp(r.sell_price):'—'}</td><td>${esc(r.stock_status||'tersedia')}</td>
+        <td>${r._err.length?`<span class="pill st-retur">${esc(r._err.join(', '))}</span>`:`<span class="pill ${r._mode==='baru'?'st-baru':'st-selesai'}">${r._mode==='baru'?'Baru':'Update'}</span>`}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+  $('#bulkGo').onclick = async () => {
+    const ok = rows.filter(r=>!r._err.length).map(({_line,_err,_mode,_skip,...r}) => r);
+    $('#bulkGo').disabled = true; $('#bulkGo').textContent = 'Mengimpor…'; busy(true);
+    try {
+      const res = await api('bulkProducts', { rows: ok });
+      await loadAll();
+      toast(`Selesai: ${res.created} produk baru, ${res.updated} diperbarui${res.suppliers_created?`, ${res.suppliers_created} supplier baru`:''}`);
+      closeModal(); go('products');
+    } catch(e){ fail(e); $('#bulkGo').disabled = false; $('#bulkGo').textContent = 'Impor produk'; }
+    busy(false);
+  };
+  $('#bulkPhotos').onchange = e => bulkPhotos([...e.target.files]);
+}
+
+function downloadTemplateCSV(){
+  const head = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat (gram)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
+  const ex = ['CONTOH-01','Contoh Produk (hapus baris ini)','Etalase A','Nama Supplier','25000','45000','250','tersedia','Deskripsi singkat untuk pembeli','','','ya','ya',''];
+  const csv = [head, ex].map(r => r.map(v => /[",;\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'template-produk-marmelada.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+/* --- foto massal: nama file = SKU atau nama produk --- */
+async function bulkPhotos(files){
+  if (!files.length) return;
+  const key = s => String(s||'').toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]/g,'');
+  const idx = {}; S.products.forEach(p => { if (p.sku) idx[key(p.sku)] = p; idx[key(p.name)] = idx[key(p.name)] || p; });
+  const jobs = files.map(f => ({ f, p: idx[key(f.name)] }));
+  const miss = jobs.filter(j => !j.p);
+  $('#bulkPreview').innerHTML = `<div class="card pad"><b>Upload foto: ${jobs.length - miss.length} cocok, ${miss.length} tidak cocok</b>
+    ${miss.length?`<div class="small muted" style="margin-top:4px">Tidak cocok dengan SKU/nama mana pun: ${miss.map(j=>esc(j.f.name)).join(', ')}</div>`:''}
+    <div class="bar" style="margin-top:12px"><i id="phBar" style="width:0%"></i></div><div class="small muted" id="phTxt" style="margin-top:6px"></div></div>`;
+  const todo = jobs.filter(j => j.p); let done = 0, failed = 0;
+  for (const j of todo){
+    $('#phTxt').textContent = `Mengunggah ${j.f.name} → ${j.p.name}`;
+    try {
+      const r = await uploadImage(j.f);
+      const d = await api('save', { table:'products', row:{ id:j.p.id, image_url:r.url } });
+      S.products = S.products.map(x => x.id === d.id ? d : x);
+    } catch(e){ failed++; console.error(e); }
+    done++; $('#phBar').style.width = (done/todo.length*100) + '%';
+  }
+  $('#phTxt').textContent = `Selesai: ${done - failed} foto terpasang${failed?`, ${failed} gagal`:''}.`;
+  toast('Foto produk diperbarui');
 }
 
 /* =====================================================================

@@ -70,6 +70,12 @@ header .wrap{display:flex;align-items:center;gap:12px;height:68px}
 .chips::-webkit-scrollbar{display:none}
 .chip{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.etalase{margin:8px 0 8px}
+.et-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 2px;padding-top:18px;border-top:1px solid var(--line)}
+.etalase:first-child .et-head{border-top:0;padding-top:0}
+.et-head h3{margin:0;font-family:var(--display);font-size:24px;letter-spacing:-.02em}
+.et-head .cnt{color:var(--muted);font-size:14px;margin-left:10px;font-family:"Instrument Sans",system-ui,sans-serif;font-weight:500}
+.etalase .grid{margin-bottom:18px}
 
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;margin:14px 0 56px}
@@ -344,11 +350,11 @@ function renderShop(){
     </div>
     ${STORE.open?'':`<div class="closed">Toko sedang tutup sementara. Anda tetap bisa melihat produk, checkout dibuka kembali segera.</div>`}
     <div class="shop-head" id="produk">
-      <h2>Semua produk<span class="cnt" id="pcount"></span></h2>
+      <h2>Etalase<span class="cnt" id="pcount"></span></h2>
       <div class="tools"><div class="search">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input id="q" placeholder="Cari produk" value="${esc(ui.q)}" autocomplete="off" aria-label="Cari produk"></div></div>
     </div>
     ${cats.length?`<div class="chips"><button class="chip ${ui.cat?'':'on'}" data-c="">Semua</button>${cats.map(c=>`<button class="chip ${ui.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
-    <div class="grid" id="pgrid"></div>`;
+    <div id="pgrid"></div>`;
   $('#toProducts').onclick = e => { e.preventDefault(); $('#produk').scrollIntoView({behavior:'smooth'}); };
   drawGrid();
   const q = $('#q'); q.oninput = () => { ui.q = q.value; drawGrid(); };
@@ -358,14 +364,33 @@ function drawGrid(){
   const q = ui.q.trim().toLowerCase();
   const list = PRODUCTS.filter(p => (!ui.cat || p.category===ui.cat) && (!q || [p.name,p.category,p.description].join(' ').toLowerCase().includes(q)));
   $('#pcount').textContent = list.length ? list.length + ' item' : '';
-  $('#pgrid').innerHTML = list.length ? list.map(p => `
+  const card = p => `
     <button class="pcard" data-id="${esc(p.id)}">
       <div class="pimg">${imgTag(p.image, p.name)}${p.stock==='habis'?'<span class="soldout">Stok habis</span>':p.stock==='terbatas'?'<span class="lowstock">Stok terbatas</span>':''}</div>
-      <div class="pbody">${p.category?`<div class="pcat">${esc(p.category)}</div>`:''}<div class="pname">${esc(p.name)}</div><div class="price">${rp(p.price)}</div></div>
-    </button>`).join('')
-    : `<div class="empty" style="grid-column:1/-1">${PRODUCTS.length ? 'Tidak ada produk yang cocok. Coba kata lain atau pilih "Semua".' : 'Produk segera hadir. Hubungi admin lewat WhatsApp untuk info stok.'}</div>`;
+      <div class="pbody">${p.category && ui.cat ? `<div class="pcat">${esc(p.category)}</div>`:''}<div class="pname">${esc(p.name)}</div><div class="price">${rp(p.price)}</div></div>
+    </button>`;
+  const cats = [...new Set(list.map(p=>p.category).filter(Boolean))].sort();
+  if (!list.length) {
+    $('#pgrid').innerHTML = `<div class="grid"><div class="empty" style="grid-column:1/-1">${PRODUCTS.length ? 'Tidak ada produk yang cocok. Coba kata lain atau pilih "Semua".' : 'Produk segera hadir. Hubungi admin lewat WhatsApp untuk info stok.'}</div></div>`;
+  } else if (!ui.cat && !q && cats.length > 1) {
+    // tampilan per etalase
+    const groups = cats.map(c => [c, list.filter(p=>p.category===c)]);
+    const rest = list.filter(p=>!p.category); if (rest.length) groups.push(['Lainnya', rest]);
+    $('#pgrid').innerHTML = groups.map(([c, ps]) => `
+      <section class="etalase">
+        <div class="et-head"><h3>${esc(c)}<span class="cnt">${ps.length} item</span></h3>${c!=='Lainnya'&&ps.length>4?`<button class="btn sm" data-et="${esc(c)}">Lihat semua</button>`:''}</div>
+        <div class="grid">${ps.slice(0, 8).map(card).join('')}</div>
+      </section>`).join('');
+    document.querySelectorAll('[data-et]').forEach(b => b.onclick = () => {
+      ui.cat = b.dataset.et; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x.dataset.c===ui.cat)); drawGrid();
+      $('#produk').scrollIntoView({behavior:'smooth'});
+    });
+  } else {
+    $('#pgrid').innerHTML = `<div class="grid">${list.map(card).join('')}</div>`;
+  }
   document.querySelectorAll('.pcard').forEach(c => c.onclick = () => openProduct(c.dataset.id));
 }
+
 
 /* ---------------- detail produk ---------------- */
 function openProduct(id){
