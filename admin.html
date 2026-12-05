@@ -948,7 +948,7 @@ function renderProducts(){
   $('#pcat').onchange = e => { ui.productCat = e.target.value; renderProducts(); };
 }
 function openProduct(id){
-  const p = id ? S.products.find(x=>x.id===id) : {name:'',sku:'',category:'',supplier_id:ui.productSup||'',cost_price:0,sell_price:0,weight_g:0,stock_status:'tersedia',supplier_link:'',image_url:'',notes:'',active:true,show_in_store:true,description:''};
+  const p = id ? S.products.find(x=>x.id===id) : {name:'',sku:'',category:'',supplier_id:ui.productSup||'',cost_price:0,sell_price:0,weight_g:0,netto:'',stock_status:'tersedia',supplier_link:'',image_url:'',notes:'',active:true,show_in_store:true,description:''};
   const mk = S.settings?.default_markup ?? 30;
   modal(`
     <div class="mh"><h3>${id?'Edit produk':'Produk baru'}</h3><button class="x" data-close>×</button></div>
@@ -961,8 +961,9 @@ function openProduct(id){
       <div><label>Harga jual</label><div class="row" style="flex-wrap:nowrap"><input id="p_sell" inputmode="numeric" value="${Number(p.sell_price)||''}">
            <button class="btn sm" id="p_mk" title="Hitung dari markup">+${mk}%</button></div></div>
       <div class="span2 note" id="p_marg"></div>
-      <div><label>Berat (gram)</label><input id="p_w" inputmode="numeric" value="${p.weight_g||''}"></div>
-      <div><label>Status stok di supplier</label><select id="p_stock">${['tersedia','terbatas','habis'].map(s=>`<option ${p.stock_status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><label>Berat kirim (gram)</label><input id="p_w" inputmode="numeric" value="${p.weight_g||''}"></div>
+      <div><label>Netto</label><input id="p_netto" placeholder="mis. 240 g, 250 ml" value="${esc(p.netto||'')}"></div>
+      <div class="span2"><label>Status stok di supplier</label><select id="p_stock">${['tersedia','terbatas','habis'].map(s=>`<option ${p.stock_status===s?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="span2"><label>Link produk di supplier</label><input id="p_link" value="${esc(p.supplier_link||'')}" placeholder="https://..."></div>
       <div class="span2"><label>Foto produk</label>
         <div class="thumb-up"><img id="p_prev" src="${esc(p.image_url||'')}" alt="" ${p.image_url?'':'style="visibility:hidden"'}>
@@ -992,7 +993,7 @@ function openProduct(id){
   $('#p_mk').onclick = () => { const c=num($('#p_cost').value); $('#p_sell').value = Math.ceil(c*(1+mk/100)/500)*500; marg(); };
   $('#p_save').onclick = async () => {
     const rec = { name:$('#p_name').value.trim(), supplier_id:$('#p_sup').value||null, sku:$('#p_sku').value.trim()||null, category:$('#p_cat').value.trim()||null,
-      cost_price:num($('#p_cost').value), sell_price:num($('#p_sell').value), weight_g:parseInt($('#p_w').value)||0, stock_status:$('#p_stock').value,
+      cost_price:num($('#p_cost').value), sell_price:num($('#p_sell').value), weight_g:parseInt($('#p_w').value)||0, netto:$('#p_netto').value.trim()||null, stock_status:$('#p_stock').value,
       supplier_link:$('#p_link').value.trim()||null, image_url:$('#p_img').value.trim()||null, notes:$('#p_notes').value.trim()||null, active:$('#p_active').checked,
       description:$('#p_desc').value.trim()||null, show_in_store:$('#p_store').checked };
     if (!rec.name) return toast('Nama produk wajib diisi');
@@ -1011,7 +1012,8 @@ const BULK_COLS = [
   ['supplier',      ['supplier','pemasok']],
   ['cost_price',    ['hargamodal','modal','hpp','costprice']],
   ['sell_price',    ['hargajual','harga','sellprice','price']],
-  ['weight_g',      ['beratgram','berat','weight']],
+  ['weight_g',      ['beratgram','berat','beratkirim','beratkirimgram','weight']],
+  ['netto',         ['netto','neto','isibersih','beratbersih','net','nettoweight']],
   ['stock_status',  ['stok','status','stokstatus','stock']],
   ['description',   ['deskripsi','description','keterangan']],
   ['image_url',     ['urlfoto','foto','gambar','image','imageurl']],
@@ -1112,7 +1114,7 @@ function rowsToProducts(table){
       _line: hi + i + 2,
       sku: String(g('sku')).trim(), name: String(g('name')).trim(), category: String(g('category')).trim(),
       supplier: String(g('supplier')).trim(), cost_price: parseIDR(g('cost_price')), sell_price: parseIDR(g('sell_price')),
-      weight_g: parseIDR(g('weight_g')), stock_status: String(g('stock_status')).trim().toLowerCase(),
+      weight_g: parseIDR(g('weight_g')), netto: String(g('netto')).trim(), stock_status: String(g('stock_status')).trim().toLowerCase(),
       description: String(g('description')).trim(), image_url: String(g('image_url')).trim(), supplier_link: String(g('supplier_link')).trim(),
       active: yesNo(g('active')), show_in_store: yesNo(g('show_in_store')), notes: String(g('notes')).trim(),
     };
@@ -1123,6 +1125,7 @@ function rowsToProducts(table){
     if (row.sell_price === null && !ex) err.push('Harga jual kosong');
     if (Number.isNaN(row.sell_price)) err.push('Harga jual bukan angka');
     if (Number.isNaN(row.cost_price)) err.push('Harga modal bukan angka');
+    if (Number.isNaN(row.weight_g)) err.push('Berat harus angka (gram)');
     if (row.stock_status && !['tersedia','terbatas','habis'].includes(row.stock_status)) err.push('Stok harus tersedia/terbatas/habis');
     if (row.image_url && !/^https?:\/\//i.test(row.image_url)) err.push('URL foto harus diawali https://');
     const key = (row.sku || row.name).toLowerCase();
@@ -1134,16 +1137,16 @@ function rowsToProducts(table){
 
 /* --- penulis XLSX ringan: template dibuat langsung di browser (tanpa file terpisah) --- */
 const STARTER_PRODUCTS = [
-  ['LC-ROB-DAMPIT','Luce Coffee Java Robusta Dampit 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Java Robusta Dampit, specialty grade. Profil rasa: dark chocolate, strong nutty aroma, caramelize. Netto 240 g, 100% kopi.','','','ya','ya',''],
-  ['LC-ROB-IJEN','Luce Coffee Robusta Java Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Robusta Java Ijen, specialty grade. Profil rasa: earthy, fresh nutty, chocolate, caramel. Netto 240 g, 100% kopi.','','','ya','ya',''],
-  ['LC-ARA-LUWAK','Luce Coffee Arabica Luwak Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'tersedia','Biji kopi sangrai Arabica Luwak Ijen, specialty grade. Profil rasa: soft, sweet, brown sugar, fruity melon. Netto 240 g, 100% kopi.','','','ya','ya',''],
-  ['MA-BS-GREEN','Marmelade Bath Salt Green Stone','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma green tea. Segar dan alami, memberikan rasa tenang serta menyegarkan tubuh. Cocok untuk me time yang menyegarkan.','','','ya','ya',''],
-  ['MA-BS-PINK','Marmelade Bath Salt Pink Sand','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma cherry blossom & rose. Lembut dan feminin, membantu merelaksasi tubuh dan pikiran.','','','ya','ya',''],
-  ['MA-BS-LEMON','Marmelade Bath Salt Lemonade','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma lemon. Citrus yang menyegarkan, memberi energi positif dan rasa ceria.','','','ya','ya',''],
-  ['MA-BS-SUNSET','Marmelade Bath Salt Sunset','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma vanilla & rose. Hangat dan menenangkan, membantu meredakan stres dan membuat tidur lebih nyenyak.','','','ya','ya',''],
-  ['MA-BS-BLUE','Marmelade Bath Salt Blue Ocean','Bath Salt','Marmelade Atelier','','','','tersedia','Aroma lavender & vanilla. Sensasi laut yang menyegarkan dengan sentuhan vanilla yang menenangkan.','','','ya','ya',''],
+  ['LC-ROB-DAMPIT','Luce Coffee Java Robusta Dampit 240 g','Kopi','UD. Luce Coffee','','',250,'240 g','tersedia','Biji kopi sangrai Java Robusta Dampit, specialty grade. Profil rasa: dark chocolate, strong nutty aroma, caramelize. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['LC-ROB-IJEN','Luce Coffee Robusta Java Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'240 g','tersedia','Biji kopi sangrai Robusta Java Ijen, specialty grade. Profil rasa: earthy, fresh nutty, chocolate, caramel. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['LC-ARA-LUWAK','Luce Coffee Arabica Luwak Ijen 240 g','Kopi','UD. Luce Coffee','','',250,'240 g','tersedia','Biji kopi sangrai Arabica Luwak Ijen, specialty grade. Profil rasa: soft, sweet, brown sugar, fruity melon. Netto 240 g, 100% kopi.','','','ya','ya',''],
+  ['MA-BS-GREEN','Marmelade Bath Salt Green Stone','Bath Salt','Marmelade Atelier','','','','','tersedia','Aroma green tea. Segar dan alami, memberikan rasa tenang serta menyegarkan tubuh. Cocok untuk me time yang menyegarkan.','','','ya','ya',''],
+  ['MA-BS-PINK','Marmelade Bath Salt Pink Sand','Bath Salt','Marmelade Atelier','','','','','tersedia','Aroma cherry blossom & rose. Lembut dan feminin, membantu merelaksasi tubuh dan pikiran.','','','ya','ya',''],
+  ['MA-BS-LEMON','Marmelade Bath Salt Lemonade','Bath Salt','Marmelade Atelier','','','','','tersedia','Aroma lemon. Citrus yang menyegarkan, memberi energi positif dan rasa ceria.','','','ya','ya',''],
+  ['MA-BS-SUNSET','Marmelade Bath Salt Sunset','Bath Salt','Marmelade Atelier','','','','','tersedia','Aroma vanilla & rose. Hangat dan menenangkan, membantu meredakan stres dan membuat tidur lebih nyenyak.','','','ya','ya',''],
+  ['MA-BS-BLUE','Marmelade Bath Salt Blue Ocean','Bath Salt','Marmelade Atelier','','','','','tersedia','Aroma lavender & vanilla. Sensasi laut yang menyegarkan dengan sentuhan vanilla yang menenangkan.','','','ya','ya',''],
 ];
-const TEMPLATE_HEAD = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat (gram)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
+const TEMPLATE_HEAD = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat Kirim (gram)','Netto (mis. 240 g)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
 function crc32(u8){ let c=0xFFFFFFFF; for (let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
 function zipStore(files){ // files: [[name, string]]
@@ -1166,7 +1169,7 @@ function buildTemplateXlsx(){
   const col = i => { let s=''; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
   const supN = id => (S.suppliers.find(s=>s.id===id)||{}).name || '';
   const rows = S.products.length
-    ? S.products.map(p => [p.sku||'', p.name, p.category||'', supN(p.supplier_id), p.cost_price||'', p.sell_price||'', p.weight_g||'', p.stock_status||'tersedia', p.description||'', p.image_url||'', p.supplier_link||'', p.active?'ya':'tidak', p.show_in_store!==false?'ya':'tidak', p.notes||''])
+    ? S.products.map(p => [p.sku||'', p.name, p.category||'', supN(p.supplier_id), p.cost_price||'', p.sell_price||'', p.weight_g||'', p.netto||'', p.stock_status||'tersedia', p.description||'', p.image_url||'', p.supplier_link||'', p.active?'ya':'tidak', p.show_in_store!==false?'ya':'tidak', p.notes||''])
     : STARTER_PRODUCTS;
   const cell = (v, r, c, st) => {
     const ref = col(c)+r, s = st ? ` s="${st}"` : '';
@@ -1176,21 +1179,22 @@ function buildTemplateXlsx(){
   };
   const req = [1,5];
   const head = `<row r="1" ht="34" customHeight="1">${TEMPLATE_HEAD.map((h,i)=>cell(h,1,i,req.includes(i)?2:1)).join('')}</row>`;
-  const body = rows.map((r,ri)=>`<row r="${ri+2}">${r.map((v,ci)=>cell(v,ri+2,ci,ci===8?3:(ci===4||ci===5?4:0))).join('')}</row>`).join('');
-  const widths=[16,40,14,22,13,13,11,16,60,30,24,11,13,24];
+  const body = rows.map((r,ri)=>`<row r="${ri+2}">${r.map((v,ci)=>cell(v,ri+2,ci,ci===9?3:(ci===4||ci===5?4:0))).join('')}</row>`).join('');
+  const widths=[16,40,14,22,13,13,12,14,16,60,30,24,11,13,24];
   const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>
 <cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>
 <sheetData>${head}${body}</sheetData>
-<dataValidations count="3"><dataValidation type="list" allowBlank="1" sqref="H2:H1000"><formula1>"tersedia,terbatas,habis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" sqref="L2:M1000"><formula1>"ya,tidak"</formula1></dataValidation><dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" error="Isi angka saja, tanpa Rp atau titik." sqref="E2:G1000"><formula1>0</formula1></dataValidation></dataValidations></worksheet>`;
+<dataValidations count="3"><dataValidation type="list" allowBlank="1" sqref="I2:I1000"><formula1>"tersedia,terbatas,habis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" sqref="M2:N1000"><formula1>"ya,tidak"</formula1></dataValidation><dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" error="Isi angka saja, tanpa Rp atau titik." sqref="E2:G1000"><formula1>0</formula1></dataValidation></dataValidations></worksheet>`;
   const tips = ['Cara mengisi template produk Marmelada','',
     '1. Isi satu baris per produk di sheet "Produk". Kolom oranye wajib: Nama Produk dan Harga Jual (untuk produk baru).',
-    '2. Etalase = kelompok produk di toko (mis. Kopi, Bath Salt). Tulis nama yang sama persis untuk produk dalam satu etalase.',
-    '3. Harga ditulis angka saja tanpa "Rp" atau titik, mis. 45000.',
-    '4. SKU dipakai untuk mencocokkan produk. Upload ulang dengan SKU yang sama akan memperbarui, bukan menggandakan.',
-    '5. Supplier yang belum ada dibuat otomatis. Kolom kosong pada produk lama tidak menghapus data.',
-    '6. Foto: isi URL Foto, atau setelah impor pakai "Foto massal" dengan nama file = SKU (mis. MA-BS-GREEN.jpg).',
-    '7. Simpan sebagai .xlsx lalu upload di Admin → Produk → Upload massal.'];
+    '2. Netto = isi bersih produk untuk pembeli (mis. 240 g, 250 ml). Berat Kirim = berat paket dalam gram untuk ongkir.',
+    '3. Etalase = kelompok produk di toko (mis. Kopi, Bath Salt). Tulis nama yang sama persis untuk produk dalam satu etalase.',
+    '4. Harga ditulis angka saja tanpa "Rp" atau titik, mis. 45000.',
+    '5. SKU dipakai untuk mencocokkan produk. Upload ulang dengan SKU yang sama akan memperbarui, bukan menggandakan.',
+    '6. Supplier yang belum ada dibuat otomatis. Kolom kosong pada produk lama tidak menghapus data.',
+    '7. Foto: isi URL Foto, atau setelah impor pakai "Foto massal" dengan nama file = SKU (mis. MA-BS-GREEN.jpg).',
+    '8. Simpan sebagai .xlsx lalu upload di Admin → Produk → Upload massal.'];
   const sheet2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="120" customWidth="1"/></cols><sheetData>${tips.map((t,i)=>`<row r="${i+1}">${cell(t,i+1,0,i===0?5:0)}</row>`).join('')}</sheetData></worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1250,11 +1254,11 @@ function openBulk(){
       ${etalase.length?`<div class="small" style="margin-bottom:10px">Etalase: ${etalase.map(e=>`<span class="pill pay-belum" style="margin:2px">${esc(e)}</span>`).join('')}</div>`:''}
       ${bad.length?`<div class="alert">${bad.length} baris tidak akan diimpor. Perbaiki di file lalu upload ulang, atau lanjutkan untuk mengimpor baris yang valid saja.</div>`:''}
       <div class="tbl-wrap" style="max-height:340px;border:1px solid var(--line);border-radius:12px"><table>
-      <thead><tr><th>Baris</th><th>Produk</th><th>Etalase</th><th class="num">Modal</th><th class="num">Jual</th><th>Stok</th><th>Status</th></tr></thead>
+      <thead><tr><th>Baris</th><th>Produk</th><th>Etalase</th><th>Netto</th><th class="num">Modal</th><th class="num">Jual</th><th>Stok</th><th>Status</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>
         <td class="muted">${r._line}</td>
         <td style="min-width:280px"><b>${esc(r.name)}</b><div class="small muted">${esc([r.sku,r.supplier].filter(Boolean).join(' · '))}${r.image_url?' · ada foto':''}</div></td>
-        <td>${esc(r.category||'—')}</td><td class="num">${r.cost_price!=null&&!isNaN(r.cost_price)?rp(r.cost_price):'—'}</td>
+        <td>${esc(r.category||'—')}</td><td>${esc(r.netto||'—')}</td><td class="num">${r.cost_price!=null&&!isNaN(r.cost_price)?rp(r.cost_price):'—'}</td>
         <td class="num">${r.sell_price!=null&&!isNaN(r.sell_price)?rp(r.sell_price):'—'}</td><td>${esc(r.stock_status||'tersedia')}</td>
         <td>${r._err.length?`<span class="pill st-retur">${esc(r._err.join(', '))}</span>`:`<span class="pill ${r._mode==='baru'?'st-baru':'st-selesai'}">${r._mode==='baru'?'Baru':'Update'}</span>`}</td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -1274,8 +1278,8 @@ function openBulk(){
 }
 
 function downloadTemplateCSV(){
-  const head = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat (gram)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
-  const ex = ['CONTOH-01','Contoh Produk (hapus baris ini)','Etalase A','Nama Supplier','25000','45000','250','tersedia','Deskripsi singkat untuk pembeli','','','ya','ya',''];
+  const head = ['SKU','Nama Produk','Etalase','Supplier','Harga Modal','Harga Jual','Berat Kirim (gram)','Netto (mis. 240 g)','Stok (tersedia/terbatas/habis)','Deskripsi','URL Foto','Link Supplier','Aktif (ya/tidak)','Tampil di Toko (ya/tidak)','Catatan Internal'];
+  const ex = ['CONTOH-01','Contoh Produk (hapus baris ini)','Etalase A','Nama Supplier','25000','45000','250','240 g','tersedia','Deskripsi singkat untuk pembeli','','','ya','ya',''];
   const csv = [head, ex].map(r => r.map(v => /[",;\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'}));
   a.download = 'template-produk-marmelada.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
